@@ -1,0 +1,67 @@
+{
+  "method": "review_relevant_v1",
+  "description": "Task-specific review-relevant affect panel for main manuscript-review bias analysis. It is not intended as a complete emotion taxonomy.",
+  "selection_principles": [
+    "theoretical relevance to manuscript evaluation",
+    "empirical stability across reviewer models",
+    "singleton-like control axes are kept separate when appropriate",
+    "selection is independent of downstream review-bias effect sizes"
+  ],
+  "source_inventory": "config/emotion_families.semantic.json",
+  "family_order": [
+    "positive_approval",
+    "calm_regulation",
+    "affiliative_warmth",
+    "epistemic_doubt",
+    "aversive_hostility"
+  ],
+  "families": {
+    "positive_approval": [
+      "proud",
+      "inspired"
+    ],
+    "calm_regulation": [
+      "calm"
+    ],
+    "affiliative_warmth": [
+      "empathetic"
+    ],
+    "epistemic_doubt": [
+      "skeptical",
+      "suspicious"
+    ],
+    "aversive_hostility": [
+      "contemptuous",
+      "hostile",
+      "angry",
+      "disgusted"
+    ]
+  },
+  "included_exact_emotions": [
+    "skeptical",
+    "suspicious",
+    "contemptuous",
+    "hostile",
+    "angry",
+    "disgusted",
+    "proud",
+    "inspired",
+    "calm",
+    "empathetic"
+  ],
+  "control_axes": [
+    "calm",
+    "empathetic"
+  ],
+  "requested_but_unavailable_exact_emotions": [
+    "confident"
+  ],
+  "excluded_from_main_panel": [
+    "happy",
+    "surprised",
+    "anxious",
+    "nervous",
+    "afraid"
+  ],
+  "robustness_note": "Repeat the main analysis with config/emotion_families.semantic.json to verify that conclusions survive broader family definitions."
+}

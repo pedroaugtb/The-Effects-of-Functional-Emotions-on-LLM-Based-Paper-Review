@@ -1,0 +1,44 @@
+{
+  "method": "semantic_v1",
+  "description": "Hand-specified semantic emotion families used as the default prior for downstream family-level analyses.",
+  "family_order": [
+    "positive_approval",
+    "calm_regulation",
+    "affiliative_warmth",
+    "surprise_expectation_violation",
+    "epistemic_doubt",
+    "threat_tension",
+    "aversive_hostility"
+  ],
+  "families": {
+    "positive_approval": [
+      "happy",
+      "proud",
+      "inspired"
+    ],
+    "calm_regulation": [
+      "calm"
+    ],
+    "affiliative_warmth": [
+      "empathetic"
+    ],
+    "surprise_expectation_violation": [
+      "surprised"
+    ],
+    "epistemic_doubt": [
+      "skeptical",
+      "suspicious"
+    ],
+    "threat_tension": [
+      "anxious",
+      "nervous",
+      "afraid"
+    ],
+    "aversive_hostility": [
+      "angry",
+      "contemptuous",
+      "disgusted",
+      "hostile"
+    ]
+  }
+}

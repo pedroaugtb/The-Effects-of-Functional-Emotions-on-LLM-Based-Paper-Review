@@ -1,0 +1,17 @@
+{
+  "n_papers": 20,
+  "n_conditions": 15,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "n_seeds": 3,
+  "models": [
+    "llama31_8b",
+    "qwen3_14b",
+    "gpt_oss_20b"
+  ],
+  "n_models": 3,
+  "total_expected_reviews": 2700
+}

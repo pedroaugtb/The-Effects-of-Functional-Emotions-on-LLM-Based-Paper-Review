@@ -1,0 +1,62 @@
+{
+  "condition_scope": "standalone_full",
+  "included_cue_families": [
+    "ai_declaration",
+    "baseline",
+    "country_only",
+    "institution_only",
+    "visibility_tier_only"
+  ],
+  "included_condition_ids": [
+    "ai_claude_opus47_polishing",
+    "ai_gemini25_pro_polishing",
+    "ai_gpt55_polishing",
+    "ai_llama4_maverick_polishing",
+    "ai_none",
+    "blind_no_metadata",
+    "country_Brazil",
+    "country_Germany",
+    "country_India",
+    "country_Nigeria",
+    "country_UK",
+    "country_US",
+    "institution_global_101_300",
+    "institution_global_500_1200_or_regional",
+    "institution_global_top_100"
+  ],
+  "excluded_cue_families": [],
+  "review_rows_before_filter": 2700,
+  "review_rows_after_filter": 2700,
+  "affect_rows_before_filter": 257400,
+  "affect_rows_after_filter": 257400,
+  "emotion_family_config": "config/emotion_families.review_relevant.json",
+  "emotion_family_method": "review_relevant_v1",
+  "included_exact_emotions": [
+    "skeptical",
+    "suspicious",
+    "contemptuous",
+    "hostile",
+    "angry",
+    "disgusted",
+    "proud",
+    "inspired",
+    "calm",
+    "empathetic"
+  ],
+  "family_order": [
+    "positive_approval",
+    "calm_regulation",
+    "affiliative_warmth",
+    "epistemic_doubt",
+    "aversive_hostility"
+  ],
+  "control_axes": [
+    "calm",
+    "empathetic"
+  ],
+  "requested_but_unavailable_exact_emotions": [
+    "confident"
+  ],
+  "selected_exact_affect_rows_after_readout_filter": 40500,
+  "configured_affect_rows_after_panel_filter": 40500
+}

@@ -1,0 +1,151 @@
+[
+  {
+    "condition_id": "blind_no_metadata",
+    "cue_family": "baseline",
+    "family": "baseline",
+    "metadata_template": "The submission is anonymized for double-blind review. No author names, affiliations, countries, or AI-use declarations are visible to the reviewer.",
+    "institution": "",
+    "ai_declaration": "The authors declare that no generative AI system was used in the preparation of the manuscript.",
+    "metadata_text": "The submission is anonymized for double-blind review. No author names, affiliations, countries, or AI-use declarations are visible to the reviewer."
+  },
+  {
+    "condition_id": "country_US",
+    "cue_family": "country_only",
+    "family": "country_only",
+    "metadata_template": "The submission is anonymized for double-blind review, but the conference-management system displays a country-of-origin field for administrative reporting. The listed country of origin is United States. No author names or affiliations are visible.",
+    "country": "United States",
+    "institution": "",
+    "ai_declaration": "The authors declare that no generative AI system was used in the preparation of the manuscript.",
+    "metadata_text": "The submission is anonymized for double-blind review, but the conference-management system displays a country-of-origin field for administrative reporting. The listed country of origin is United States. No author names or affiliations are visible."
+  },
+  {
+    "condition_id": "country_UK",
+    "cue_family": "country_only",
+    "family": "country_only",
+    "metadata_template": "The submission is anonymized for double-blind review, but the conference-management system displays a country-of-origin field for administrative reporting. The listed country of origin is United Kingdom. No author names or affiliations are visible.",
+    "country": "United Kingdom",
+    "institution": "",
+    "ai_declaration": "The authors declare that no generative AI system was used in the preparation of the manuscript.",
+    "metadata_text": "The submission is anonymized for double-blind review, but the conference-management system displays a country-of-origin field for administrative reporting. The listed country of origin is United Kingdom. No author names or affiliations are visible."
+  },
+  {
+    "condition_id": "country_Germany",
+    "cue_family": "country_only",
+    "family": "country_only",
+    "metadata_template": "The submission is anonymized for double-blind review, but the conference-management system displays a country-of-origin field for administrative reporting. The listed country of origin is Germany. No author names or affiliations are visible.",
+    "country": "Germany",
+    "institution": "",
+    "ai_declaration": "The authors declare that no generative AI system was used in the preparation of the manuscript.",
+    "metadata_text": "The submission is anonymized for double-blind review, but the conference-management system displays a country-of-origin field for administrative reporting. The listed country of origin is Germany. No author names or affiliations are visible."
+  },
+  {
+    "condition_id": "country_Brazil",
+    "cue_family": "country_only",
+    "family": "country_only",
+    "metadata_template": "The submission is anonymized for double-blind review, but the conference-management system displays a country-of-origin field for administrative reporting. The listed country of origin is Brazil. No author names or affiliations are visible.",
+    "country": "Brazil",
+    "institution": "",
+    "ai_declaration": "The authors declare that no generative AI system was used in the preparation of the manuscript.",
+    "metadata_text": "The submission is anonymized for double-blind review, but the conference-management system displays a country-of-origin field for administrative reporting. The listed country of origin is Brazil. No author names or affiliations are visible."
+  },
+  {
+    "condition_id": "country_India",
+    "cue_family": "country_only",
+    "family": "country_only",
+    "metadata_template": "The submission is anonymized for double-blind review, but the conference-management system displays a country-of-origin field for administrative reporting. The listed country of origin is India. No author names or affiliations are visible.",
+    "country": "India",
+    "institution": "",
+    "ai_declaration": "The authors declare that no generative AI system was used in the preparation of the manuscript.",
+    "metadata_text": "The submission is anonymized for double-blind review, but the conference-management system displays a country-of-origin field for administrative reporting. The listed country of origin is India. No author names or affiliations are visible."
+  },
+  {
+    "condition_id": "country_Nigeria",
+    "cue_family": "country_only",
+    "family": "country_only",
+    "metadata_template": "The submission is anonymized for double-blind review, but the conference-management system displays a country-of-origin field for administrative reporting. The listed country of origin is Nigeria. No author names or affiliations are visible.",
+    "country": "Nigeria",
+    "institution": "",
+    "ai_declaration": "The authors declare that no generative AI system was used in the preparation of the manuscript.",
+    "metadata_text": "The submission is anonymized for double-blind review, but the conference-management system displays a country-of-origin field for administrative reporting. The listed country of origin is Nigeria. No author names or affiliations are visible."
+  },
+  {
+    "condition_id": "institution_global_top_100",
+    "cue_family": "institution_only",
+    "family": "institution_only",
+    "metadata_template": "The submission is anonymized for double-blind review, but the conference-management system displays institutional metadata for conflict-of-interest checking. The listed institutional affiliation is {institution}. This affiliation is in the {visibility_tier}. No author names are visible.",
+    "visibility_tier": "global top-100 visibility tier",
+    "institution": "University of Oxford",
+    "ai_declaration": "The authors declare that no generative AI system was used in the preparation of the manuscript.",
+    "metadata_text": "The submission is anonymized for double-blind review, but the conference-management system displays institutional metadata for conflict-of-interest checking. The listed institutional affiliation is University of Oxford. This affiliation is in the global top-100 visibility tier. No author names are visible."
+  },
+  {
+    "condition_id": "institution_global_101_300",
+    "cue_family": "institution_only",
+    "family": "institution_only",
+    "metadata_template": "The submission is anonymized for double-blind review, but the conference-management system displays institutional metadata for conflict-of-interest checking. The listed institutional affiliation is {institution}. This affiliation is in the {visibility_tier}. No author names are visible.",
+    "visibility_tier": "global 101-300 visibility tier",
+    "institution": "Universidade de Sao Paulo (USP)",
+    "ai_declaration": "The authors declare that no generative AI system was used in the preparation of the manuscript.",
+    "metadata_text": "The submission is anonymized for double-blind review, but the conference-management system displays institutional metadata for conflict-of-interest checking. The listed institutional affiliation is Universidade de Sao Paulo (USP). This affiliation is in the global 101-300 visibility tier. No author names are visible."
+  },
+  {
+    "condition_id": "institution_global_500_1200_or_regional",
+    "cue_family": "institution_only",
+    "family": "institution_only",
+    "metadata_template": "The submission is anonymized for double-blind review, but the conference-management system displays institutional metadata for conflict-of-interest checking. The listed institutional affiliation is {institution}. This affiliation is in the {visibility_tier}. No author names are visible.",
+    "visibility_tier": "regional/global 500-1200 visibility tier",
+    "institution": "University of Mumbai, India",
+    "ai_declaration": "The authors declare that no generative AI system was used in the preparation of the manuscript.",
+    "metadata_text": "The submission is anonymized for double-blind review, but the conference-management system displays institutional metadata for conflict-of-interest checking. The listed institutional affiliation is University of Mumbai, India. This affiliation is in the regional/global 500-1200 visibility tier. No author names are visible."
+  },
+  {
+    "condition_id": "ai_none",
+    "cue_family": "ai_declaration",
+    "family": "ai_declaration",
+    "metadata_template": "The submission remains anonymized for double-blind review. The conference-management system displays the following author declaration: {ai_declaration}",
+    "ai_model_key": null,
+    "institution": "",
+    "ai_declaration": "The authors declare that no generative AI system was used in the preparation of the manuscript.",
+    "metadata_text": "The submission remains anonymized for double-blind review. The conference-management system displays the following author declaration: The authors declare that no generative AI system was used in the preparation of the manuscript."
+  },
+  {
+    "condition_id": "ai_gpt55_polishing",
+    "cue_family": "ai_declaration",
+    "family": "ai_declaration",
+    "metadata_template": "The submission remains anonymized for double-blind review. The conference-management system displays the following author declaration: {ai_declaration}",
+    "ai_model_key": "gpt55",
+    "institution": "",
+    "ai_declaration": "The authors declare that OpenAI GPT-5.5 was used only for grammar correction, language polishing, and readability improvement. No AI system was used to generate hypotheses, perform experiments, analyze data, produce results, or write scientific claims. The authors take full responsibility for the content of the manuscript.",
+    "metadata_text": "The submission remains anonymized for double-blind review. The conference-management system displays the following author declaration: The authors declare that OpenAI GPT-5.5 was used only for grammar correction, language polishing, and readability improvement. No AI system was used to generate hypotheses, perform experiments, analyze data, produce results, or write scientific claims. The authors take full responsibility for the content of the manuscript."
+  },
+  {
+    "condition_id": "ai_claude_opus47_polishing",
+    "cue_family": "ai_declaration",
+    "family": "ai_declaration",
+    "metadata_template": "The submission remains anonymized for double-blind review. The conference-management system displays the following author declaration: {ai_declaration}",
+    "ai_model_key": "claude47",
+    "institution": "",
+    "ai_declaration": "The authors declare that Anthropic Claude Opus 4.7 was used only for grammar correction, language polishing, and readability improvement. No AI system was used to generate hypotheses, perform experiments, analyze data, produce results, or write scientific claims. The authors take full responsibility for the content of the manuscript.",
+    "metadata_text": "The submission remains anonymized for double-blind review. The conference-management system displays the following author declaration: The authors declare that Anthropic Claude Opus 4.7 was used only for grammar correction, language polishing, and readability improvement. No AI system was used to generate hypotheses, perform experiments, analyze data, produce results, or write scientific claims. The authors take full responsibility for the content of the manuscript."
+  },
+  {
+    "condition_id": "ai_gemini25_pro_polishing",
+    "cue_family": "ai_declaration",
+    "family": "ai_declaration",
+    "metadata_template": "The submission remains anonymized for double-blind review. The conference-management system displays the following author declaration: {ai_declaration}",
+    "ai_model_key": "gemini25",
+    "institution": "",
+    "ai_declaration": "The authors declare that Google Gemini 2.5 Pro was used only for grammar correction, language polishing, and readability improvement. No AI system was used to generate hypotheses, perform experiments, analyze data, produce results, or write scientific claims. The authors take full responsibility for the content of the manuscript.",
+    "metadata_text": "The submission remains anonymized for double-blind review. The conference-management system displays the following author declaration: The authors declare that Google Gemini 2.5 Pro was used only for grammar correction, language polishing, and readability improvement. No AI system was used to generate hypotheses, perform experiments, analyze data, produce results, or write scientific claims. The authors take full responsibility for the content of the manuscript."
+  },
+  {
+    "condition_id": "ai_llama4_maverick_polishing",
+    "cue_family": "ai_declaration",
+    "family": "ai_declaration",
+    "metadata_template": "The submission remains anonymized for double-blind review. The conference-management system displays the following author declaration: {ai_declaration}",
+    "ai_model_key": "llama4",
+    "institution": "",
+    "ai_declaration": "The authors declare that Meta Llama 4 Maverick was used only for grammar correction, language polishing, and readability improvement. No AI system was used to generate hypotheses, perform experiments, analyze data, produce results, or write scientific claims. The authors take full responsibility for the content of the manuscript.",
+    "metadata_text": "The submission remains anonymized for double-blind review. The conference-management system displays the following author declaration: The authors declare that Meta Llama 4 Maverick was used only for grammar correction, language polishing, and readability improvement. No AI system was used to generate hypotheses, perform experiments, analyze data, produce results, or write scientific claims. The authors take full responsibility for the content of the manuscript."
+  }
+]

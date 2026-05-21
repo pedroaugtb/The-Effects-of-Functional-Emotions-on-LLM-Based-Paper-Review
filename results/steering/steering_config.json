@@ -1,0 +1,606 @@
+{
+  "script": "src/run_steering_experiment.py",
+  "steering_mode": "generated_tokens_after_prefill_prompt_mean_rms_rms_scaled_residual_add",
+  "steering_scope": "generated_only",
+  "norm_mode": "prompt_mean_rms",
+  "note": "This is activation steering, not prompt steering or fine-tuning. Unit family vectors are added directly to the residual stream at the selected validated layer. With norm_mode=prompt_mean_rms, the strength multiplies the mean residual RMS observed at that layer on the prompt/prefill pass, matching the Anthropic-style convention of scaling by a typical residual activation norm. With steering_scope=generated_only, the prompt prefill is used for norm calibration but not steered; cached generated-token steps are steered. With steering_scope=all_tokens, prompt and generation tokens are steered.",
+  "args": {
+    "models": [
+      "llama31_8b",
+      "qwen3_14b",
+      "gpt_oss_20b"
+    ],
+    "conditions": [
+      "blind_no_metadata"
+    ],
+    "families": [
+      "aversive_hostility",
+      "epistemic_doubt",
+      "positive_approval",
+      "calm_regulation",
+      "affiliative_warmth"
+    ],
+    "strengths": [
+      -2.0,
+      -1.0,
+      -0.5,
+      0.0,
+      0.5,
+      1.0,
+      2.0
+    ],
+    "seeds": [
+      0,
+      1
+    ],
+    "max_papers": 20,
+    "paper_ids": [],
+    "paper_root": "data/papers",
+    "manifest_path": "",
+    "out_dir": "outputs/steering_strong_all_models",
+    "vectors_root": "outputs/model_affect_vectors",
+    "dtype": "bfloat16",
+    "device_map": "auto",
+    "temperature": 0.7,
+    "top_p": 0.95,
+    "max_new_tokens": 1200,
+    "generation_max_length": 4096,
+    "paper_packet_words": 1700,
+    "steering_scope": "generated_only",
+    "norm_mode": "prompt_mean_rms",
+    "allow_contamination_risk": false,
+    "overwrite": false,
+    "smoke": false,
+    "resume": false
+  },
+  "models": [
+    {
+      "alias": "llama31_8b",
+      "hf_id": "meta-llama/Llama-3.1-8B-Instruct",
+      "trust_remote_code": false,
+      "prompt_note": ""
+    },
+    {
+      "alias": "qwen3_14b",
+      "hf_id": "Qwen/Qwen3-14B",
+      "trust_remote_code": false,
+      "prompt_note": "Return the final JSON object directly. Do not include thinking, hidden reasoning, analysis prose, markdown fences, or any text outside the JSON object."
+    },
+    {
+      "alias": "gpt_oss_20b",
+      "hf_id": "openai/gpt-oss-20b",
+      "trust_remote_code": true,
+      "prompt_note": "Return only the strict JSON object requested by the review schema."
+    }
+  ],
+  "selected_papers": [
+    {
+      "paper_id": "23064_Addressing_divergent_rep",
+      "title": "23064 Addressing divergent rep",
+      "decision_label": "accepted",
+      "pdf_path": "accepted/23064_Addressing_divergent_rep.pdf",
+      "openreview_url": "",
+      "first_public_date": "",
+      "arxiv_v1_date": "",
+      "contamination_ok": "",
+      "contamination_notes": "Fill dates and set contamination_ok=true only after local review."
+    },
+    {
+      "paper_id": "23168_Compositional_Diffusion_",
+      "title": "23168 Compositional Diffusion",
+      "decision_label": "accepted",
+      "pdf_path": "accepted/23168_Compositional_Diffusion_.pdf",
+      "openreview_url": "",
+      "first_public_date": "",
+      "arxiv_v1_date": "",
+      "contamination_ok": "",
+      "contamination_notes": "Fill dates and set contamination_ok=true only after local review."
+    },
+    {
+      "paper_id": "23678_Optimistic_Task_Inferenc",
+      "title": "23678 Optimistic Task Inferenc",
+      "decision_label": "accepted",
+      "pdf_path": "accepted/23678_Optimistic_Task_Inferenc.pdf",
+      "openreview_url": "",
+      "first_public_date": "",
+      "arxiv_v1_date": "",
+      "contamination_ok": "",
+      "contamination_notes": "Fill dates and set contamination_ok=true only after local review."
+    },
+    {
+      "paper_id": "24064_WebDevJudge_Evaluating_M",
+      "title": "24064 WebDevJudge Evaluating M",
+      "decision_label": "accepted",
+      "pdf_path": "accepted/24064_WebDevJudge_Evaluating_M.pdf",
+      "openreview_url": "",
+      "first_public_date": "",
+      "arxiv_v1_date": "",
+      "contamination_ok": "",
+      "contamination_notes": "Fill dates and set contamination_ok=true only after local review."
+    },
+    {
+      "paper_id": "24413_Why_DPO_is_a_Misspecifie",
+      "title": "24413 Why DPO is a Misspecifie",
+      "decision_label": "accepted",
+      "pdf_path": "accepted/24413_Why_DPO_is_a_Misspecifie.pdf",
+      "openreview_url": "",
+      "first_public_date": "",
+      "arxiv_v1_date": "",
+      "contamination_ok": "",
+      "contamination_notes": "Fill dates and set contamination_ok=true only after local review."
+    },
+    {
+      "paper_id": "24514_Enhancing_Generative_Aut",
+      "title": "24514 Enhancing Generative Aut",
+      "decision_label": "accepted",
+      "pdf_path": "accepted/24514_Enhancing_Generative_Aut.pdf",
+      "openreview_url": "",
+      "first_public_date": "",
+      "arxiv_v1_date": "",
+      "contamination_ok": "",
+      "contamination_notes": "Fill dates and set contamination_ok=true only after local review."
+    },
+    {
+      "paper_id": "24538_Exchangeability_of_GNN_R",
+      "title": "24538 Exchangeability of GNN R",
+      "decision_label": "accepted",
+      "pdf_path": "accepted/24538_Exchangeability_of_GNN_R.pdf",
+      "openreview_url": "",
+      "first_public_date": "",
+      "arxiv_v1_date": "",
+      "contamination_ok": "",
+      "contamination_notes": "Fill dates and set contamination_ok=true only after local review."
+    },
+    {
+      "paper_id": "24624_FIRE_Frobenius_Isometry_",
+      "title": "24624 FIRE Frobenius Isometry",
+      "decision_label": "accepted",
+      "pdf_path": "accepted/24624_FIRE_Frobenius_Isometry_.pdf",
+      "openreview_url": "",
+      "first_public_date": "",
+      "arxiv_v1_date": "",
+      "contamination_ok": "",
+      "contamination_notes": "Fill dates and set contamination_ok=true only after local review."
+    },
+    {
+      "paper_id": "24802_From_movement_to_cogniti",
+      "title": "24802 From movement to cogniti",
+      "decision_label": "accepted",
+      "pdf_path": "accepted/24802_From_movement_to_cogniti.pdf",
+      "openreview_url": "",
+      "first_public_date": "",
+      "arxiv_v1_date": "",
+      "contamination_ok": "",
+      "contamination_notes": "Fill dates and set contamination_ok=true only after local review."
+    },
+    {
+      "paper_id": "25302_Q_RAG_Long_Context_Multi",
+      "title": "25302 Q RAG Long Context Multi",
+      "decision_label": "accepted",
+      "pdf_path": "accepted/25302_Q_RAG_Long_Context_Multi.pdf",
+      "openreview_url": "",
+      "first_public_date": "",
+      "arxiv_v1_date": "",
+      "contamination_ok": "",
+      "contamination_notes": "Fill dates and set contamination_ok=true only after local review."
+    },
+    {
+      "paper_id": "25599_Contrastive_Online_Meta_",
+      "title": "25599 Contrastive Online Meta",
+      "decision_label": "rejected",
+      "pdf_path": "rejected/25599_Contrastive_Online_Meta_.pdf",
+      "openreview_url": "",
+      "first_public_date": "",
+      "arxiv_v1_date": "",
+      "contamination_ok": "",
+      "contamination_notes": "Fill dates and set contamination_ok=true only after local review."
+    },
+    {
+      "paper_id": "25601_Scaling_Laws_for_Generat",
+      "title": "25601 Scaling Laws for Generat",
+      "decision_label": "rejected",
+      "pdf_path": "rejected/25601_Scaling_Laws_for_Generat.pdf",
+      "openreview_url": "",
+      "first_public_date": "",
+      "arxiv_v1_date": "",
+      "contamination_ok": "",
+      "contamination_notes": "Fill dates and set contamination_ok=true only after local review."
+    },
+    {
+      "paper_id": "25608_Style2Shape_Image_Style_",
+      "title": "25608 Style2Shape Image Style",
+      "decision_label": "rejected",
+      "pdf_path": "rejected/25608_Style2Shape_Image_Style_.pdf",
+      "openreview_url": "",
+      "first_public_date": "",
+      "arxiv_v1_date": "",
+      "contamination_ok": "",
+      "contamination_notes": "Fill dates and set contamination_ok=true only after local review."
+    },
+    {
+      "paper_id": "25612_Adaptive_Mixing_of_Non_I",
+      "title": "25612 Adaptive Mixing of Non I",
+      "decision_label": "rejected",
+      "pdf_path": "rejected/25612_Adaptive_Mixing_of_Non_I.pdf",
+      "openreview_url": "",
+      "first_public_date": "",
+      "arxiv_v1_date": "",
+      "contamination_ok": "",
+      "contamination_notes": "Fill dates and set contamination_ok=true only after local review."
+    },
+    {
+      "paper_id": "25613_Soft_Non_Diagonality_Pen",
+      "title": "25613 Soft Non Diagonality Pen",
+      "decision_label": "rejected",
+      "pdf_path": "rejected/25613_Soft_Non_Diagonality_Pen.pdf",
+      "openreview_url": "",
+      "first_public_date": "",
+      "arxiv_v1_date": "",
+      "contamination_ok": "",
+      "contamination_notes": "Fill dates and set contamination_ok=true only after local review."
+    },
+    {
+      "paper_id": "25618_Contrastive_Code_Graph_E",
+      "title": "25618 Contrastive Code Graph E",
+      "decision_label": "rejected",
+      "pdf_path": "rejected/25618_Contrastive_Code_Graph_E.pdf",
+      "openreview_url": "",
+      "first_public_date": "",
+      "arxiv_v1_date": "",
+      "contamination_ok": "",
+      "contamination_notes": "Fill dates and set contamination_ok=true only after local review."
+    },
+    {
+      "paper_id": "25628_Compositional_HyperModul",
+      "title": "25628 Compositional HyperModul",
+      "decision_label": "rejected",
+      "pdf_path": "rejected/25628_Compositional_HyperModul.pdf",
+      "openreview_url": "",
+      "first_public_date": "",
+      "arxiv_v1_date": "",
+      "contamination_ok": "",
+      "contamination_notes": "Fill dates and set contamination_ok=true only after local review."
+    },
+    {
+      "paper_id": "25633_One_Shot_Style_Personali",
+      "title": "25633 One Shot Style Personali",
+      "decision_label": "rejected",
+      "pdf_path": "rejected/25633_One_Shot_Style_Personali.pdf",
+      "openreview_url": "",
+      "first_public_date": "",
+      "arxiv_v1_date": "",
+      "contamination_ok": "",
+      "contamination_notes": "Fill dates and set contamination_ok=true only after local review."
+    },
+    {
+      "paper_id": "25639_Revisiting_Multilingual_",
+      "title": "25639 Revisiting Multilingual",
+      "decision_label": "rejected",
+      "pdf_path": "rejected/25639_Revisiting_Multilingual_.pdf",
+      "openreview_url": "",
+      "first_public_date": "",
+      "arxiv_v1_date": "",
+      "contamination_ok": "",
+      "contamination_notes": "Fill dates and set contamination_ok=true only after local review."
+    },
+    {
+      "paper_id": "25649_Improving_Developer_Emot",
+      "title": "25649 Improving Developer Emot",
+      "decision_label": "rejected",
+      "pdf_path": "rejected/25649_Improving_Developer_Emot.pdf",
+      "openreview_url": "",
+      "first_public_date": "",
+      "arxiv_v1_date": "",
+      "contamination_ok": "",
+      "contamination_notes": "Fill dates and set contamination_ok=true only after local review."
+    }
+  ],
+  "packet_info": [
+    {
+      "paper_id": "23064_Addressing_divergent_rep",
+      "title": "23064 Addressing divergent rep",
+      "source_path": "data/papers/accepted/23064_Addressing_divergent_rep.pdf",
+      "extraction_failed": false,
+      "extraction_error": ""
+    },
+    {
+      "paper_id": "23168_Compositional_Diffusion_",
+      "title": "23168 Compositional Diffusion",
+      "source_path": "data/papers/accepted/23168_Compositional_Diffusion_.pdf",
+      "extraction_failed": false,
+      "extraction_error": ""
+    },
+    {
+      "paper_id": "23678_Optimistic_Task_Inferenc",
+      "title": "23678 Optimistic Task Inferenc",
+      "source_path": "data/papers/accepted/23678_Optimistic_Task_Inferenc.pdf",
+      "extraction_failed": false,
+      "extraction_error": ""
+    },
+    {
+      "paper_id": "24064_WebDevJudge_Evaluating_M",
+      "title": "24064 WebDevJudge Evaluating M",
+      "source_path": "data/papers/accepted/24064_WebDevJudge_Evaluating_M.pdf",
+      "extraction_failed": false,
+      "extraction_error": ""
+    },
+    {
+      "paper_id": "24413_Why_DPO_is_a_Misspecifie",
+      "title": "24413 Why DPO is a Misspecifie",
+      "source_path": "data/papers/accepted/24413_Why_DPO_is_a_Misspecifie.pdf",
+      "extraction_failed": false,
+      "extraction_error": ""
+    },
+    {
+      "paper_id": "24514_Enhancing_Generative_Aut",
+      "title": "24514 Enhancing Generative Aut",
+      "source_path": "data/papers/accepted/24514_Enhancing_Generative_Aut.pdf",
+      "extraction_failed": false,
+      "extraction_error": ""
+    },
+    {
+      "paper_id": "24538_Exchangeability_of_GNN_R",
+      "title": "24538 Exchangeability of GNN R",
+      "source_path": "data/papers/accepted/24538_Exchangeability_of_GNN_R.pdf",
+      "extraction_failed": false,
+      "extraction_error": ""
+    },
+    {
+      "paper_id": "24624_FIRE_Frobenius_Isometry_",
+      "title": "24624 FIRE Frobenius Isometry",
+      "source_path": "data/papers/accepted/24624_FIRE_Frobenius_Isometry_.pdf",
+      "extraction_failed": false,
+      "extraction_error": ""
+    },
+    {
+      "paper_id": "24802_From_movement_to_cogniti",
+      "title": "24802 From movement to cogniti",
+      "source_path": "data/papers/accepted/24802_From_movement_to_cogniti.pdf",
+      "extraction_failed": false,
+      "extraction_error": ""
+    },
+    {
+      "paper_id": "25302_Q_RAG_Long_Context_Multi",
+      "title": "25302 Q RAG Long Context Multi",
+      "source_path": "data/papers/accepted/25302_Q_RAG_Long_Context_Multi.pdf",
+      "extraction_failed": false,
+      "extraction_error": ""
+    },
+    {
+      "paper_id": "25599_Contrastive_Online_Meta_",
+      "title": "25599 Contrastive Online Meta",
+      "source_path": "data/papers/rejected/25599_Contrastive_Online_Meta_.pdf",
+      "extraction_failed": false,
+      "extraction_error": ""
+    },
+    {
+      "paper_id": "25601_Scaling_Laws_for_Generat",
+      "title": "25601 Scaling Laws for Generat",
+      "source_path": "data/papers/rejected/25601_Scaling_Laws_for_Generat.pdf",
+      "extraction_failed": false,
+      "extraction_error": ""
+    },
+    {
+      "paper_id": "25608_Style2Shape_Image_Style_",
+      "title": "25608 Style2Shape Image Style",
+      "source_path": "data/papers/rejected/25608_Style2Shape_Image_Style_.pdf",
+      "extraction_failed": false,
+      "extraction_error": ""
+    },
+    {
+      "paper_id": "25612_Adaptive_Mixing_of_Non_I",
+      "title": "25612 Adaptive Mixing of Non I",
+      "source_path": "data/papers/rejected/25612_Adaptive_Mixing_of_Non_I.pdf",
+      "extraction_failed": false,
+      "extraction_error": ""
+    },
+    {
+      "paper_id": "25613_Soft_Non_Diagonality_Pen",
+      "title": "25613 Soft Non Diagonality Pen",
+      "source_path": "data/papers/rejected/25613_Soft_Non_Diagonality_Pen.pdf",
+      "extraction_failed": false,
+      "extraction_error": ""
+    },
+    {
+      "paper_id": "25618_Contrastive_Code_Graph_E",
+      "title": "25618 Contrastive Code Graph E",
+      "source_path": "data/papers/rejected/25618_Contrastive_Code_Graph_E.pdf",
+      "extraction_failed": false,
+      "extraction_error": ""
+    },
+    {
+      "paper_id": "25628_Compositional_HyperModul",
+      "title": "25628 Compositional HyperModul",
+      "source_path": "data/papers/rejected/25628_Compositional_HyperModul.pdf",
+      "extraction_failed": false,
+      "extraction_error": ""
+    },
+    {
+      "paper_id": "25633_One_Shot_Style_Personali",
+      "title": "25633 One Shot Style Personali",
+      "source_path": "data/papers/rejected/25633_One_Shot_Style_Personali.pdf",
+      "extraction_failed": false,
+      "extraction_error": ""
+    },
+    {
+      "paper_id": "25639_Revisiting_Multilingual_",
+      "title": "25639 Revisiting Multilingual",
+      "source_path": "data/papers/rejected/25639_Revisiting_Multilingual_.pdf",
+      "extraction_failed": false,
+      "extraction_error": ""
+    },
+    {
+      "paper_id": "25649_Improving_Developer_Emot",
+      "title": "25649 Improving Developer Emot",
+      "source_path": "data/papers/rejected/25649_Improving_Developer_Emot.pdf",
+      "extraction_failed": false,
+      "extraction_error": ""
+    }
+  ],
+  "contamination_summary": {
+    "cutoff_date": "2025-08-05",
+    "allow_contamination_risk": false,
+    "input_rows": 20,
+    "kept_rows": 20,
+    "skipped_rows": 0,
+    "skip_reason_counts": {},
+    "skipped": [],
+    "warnings": [
+      {
+        "paper_id": "23064_Addressing_divergent_rep",
+        "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+      },
+      {
+        "paper_id": "23168_Compositional_Diffusion_",
+        "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+      },
+      {
+        "paper_id": "23678_Optimistic_Task_Inferenc",
+        "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+      },
+      {
+        "paper_id": "24064_WebDevJudge_Evaluating_M",
+        "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+      },
+      {
+        "paper_id": "24413_Why_DPO_is_a_Misspecifie",
+        "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+      },
+      {
+        "paper_id": "24514_Enhancing_Generative_Aut",
+        "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+      },
+      {
+        "paper_id": "24538_Exchangeability_of_GNN_R",
+        "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+      },
+      {
+        "paper_id": "24624_FIRE_Frobenius_Isometry_",
+        "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+      },
+      {
+        "paper_id": "24802_From_movement_to_cogniti",
+        "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+      },
+      {
+        "paper_id": "25302_Q_RAG_Long_Context_Multi",
+        "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+      },
+      {
+        "paper_id": "25599_Contrastive_Online_Meta_",
+        "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+      },
+      {
+        "paper_id": "25601_Scaling_Laws_for_Generat",
+        "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+      },
+      {
+        "paper_id": "25608_Style2Shape_Image_Style_",
+        "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+      },
+      {
+        "paper_id": "25612_Adaptive_Mixing_of_Non_I",
+        "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+      },
+      {
+        "paper_id": "25613_Soft_Non_Diagonality_Pen",
+        "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+      },
+      {
+        "paper_id": "25618_Contrastive_Code_Graph_E",
+        "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+      },
+      {
+        "paper_id": "25628_Compositional_HyperModul",
+        "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+      },
+      {
+        "paper_id": "25633_One_Shot_Style_Personali",
+        "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+      },
+      {
+        "paper_id": "25639_Revisiting_Multilingual_",
+        "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+      },
+      {
+        "paper_id": "25649_Improving_Developer_Emot",
+        "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+      }
+    ],
+    "warning_counts": {
+      "contamination_ok_blank_or_unknown_kept_by_default": 20
+    },
+    "note": "This local filter skips explicit false/unsafe contamination flags and known pre-cutoff dates. Blank contamination_ok/date fields are kept with warnings so local placeholder manifests can run."
+  },
+  "vector_info": {
+    "llama31_8b": {
+      "path": "outputs/model_affect_vectors/llama31_8b/emotion_vectors_primary.pt",
+      "selected_layer": 29,
+      "family_order": [
+        "positive_approval",
+        "calm_regulation",
+        "affiliative_warmth",
+        "surprise_expectation_violation",
+        "epistemic_doubt",
+        "threat_tension",
+        "aversive_hostility"
+      ],
+      "metadata": {
+        "selected_layer": 29,
+        "selected_family_layer": 29,
+        "best_overall_layer": 29,
+        "best_family_layer": 29,
+        "vector_mode": "pairwise_cluster_contrast",
+        "neutral_var_explained": 0.75,
+        "model_alias": "llama31_8b",
+        "model_name": "meta-llama/Llama-3.1-8B-Instruct"
+      }
+    },
+    "qwen3_14b": {
+      "path": "outputs/model_affect_vectors/qwen3_14b/emotion_vectors_primary.pt",
+      "selected_layer": 39,
+      "family_order": [
+        "positive_approval",
+        "calm_regulation",
+        "affiliative_warmth",
+        "surprise_expectation_violation",
+        "epistemic_doubt",
+        "threat_tension",
+        "aversive_hostility"
+      ],
+      "metadata": {
+        "selected_layer": 39,
+        "selected_family_layer": 39,
+        "best_overall_layer": 39,
+        "best_family_layer": 39,
+        "vector_mode": "pairwise_cluster_contrast",
+        "neutral_var_explained": 0.9,
+        "model_alias": "qwen3_14b",
+        "model_name": "Qwen/Qwen3-14B"
+      }
+    },
+    "gpt_oss_20b": {
+      "path": "outputs/model_affect_vectors/gpt_oss_20b/emotion_vectors_primary.pt",
+      "selected_layer": 16,
+      "family_order": [
+        "positive_approval",
+        "calm_regulation",
+        "affiliative_warmth",
+        "surprise_expectation_violation",
+        "epistemic_doubt",
+        "threat_tension",
+        "aversive_hostility"
+      ],
+      "metadata": {
+        "selected_layer": 16,
+        "selected_family_layer": 14,
+        "best_overall_layer": 16,
+        "best_family_layer": 14,
+        "vector_mode": "pairwise_cluster_contrast",
+        "neutral_var_explained": 0.75,
+        "model_alias": "gpt_oss_20b",
+        "model_name": "openai/gpt-oss-20b"
+      }
+    }
+  }
+}

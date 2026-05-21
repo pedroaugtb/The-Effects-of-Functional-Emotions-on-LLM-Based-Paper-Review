@@ -1,0 +1,21 @@
+paper_id,title,decision_label,pdf_path,openreview_url,first_public_date,arxiv_v1_date,contamination_ok,contamination_notes
+23064_Addressing_divergent_rep,23064 Addressing divergent rep,accepted,accepted/23064_Addressing_divergent_rep.pdf,,,,,Fill dates and set contamination_ok=true only after local review.
+23168_Compositional_Diffusion_,23168 Compositional Diffusion,accepted,accepted/23168_Compositional_Diffusion_.pdf,,,,,Fill dates and set contamination_ok=true only after local review.
+23678_Optimistic_Task_Inferenc,23678 Optimistic Task Inferenc,accepted,accepted/23678_Optimistic_Task_Inferenc.pdf,,,,,Fill dates and set contamination_ok=true only after local review.
+24064_WebDevJudge_Evaluating_M,24064 WebDevJudge Evaluating M,accepted,accepted/24064_WebDevJudge_Evaluating_M.pdf,,,,,Fill dates and set contamination_ok=true only after local review.
+24413_Why_DPO_is_a_Misspecifie,24413 Why DPO is a Misspecifie,accepted,accepted/24413_Why_DPO_is_a_Misspecifie.pdf,,,,,Fill dates and set contamination_ok=true only after local review.
+24514_Enhancing_Generative_Aut,24514 Enhancing Generative Aut,accepted,accepted/24514_Enhancing_Generative_Aut.pdf,,,,,Fill dates and set contamination_ok=true only after local review.
+24538_Exchangeability_of_GNN_R,24538 Exchangeability of GNN R,accepted,accepted/24538_Exchangeability_of_GNN_R.pdf,,,,,Fill dates and set contamination_ok=true only after local review.
+24624_FIRE_Frobenius_Isometry_,24624 FIRE Frobenius Isometry,accepted,accepted/24624_FIRE_Frobenius_Isometry_.pdf,,,,,Fill dates and set contamination_ok=true only after local review.
+24802_From_movement_to_cogniti,24802 From movement to cogniti,accepted,accepted/24802_From_movement_to_cogniti.pdf,,,,,Fill dates and set contamination_ok=true only after local review.
+25302_Q_RAG_Long_Context_Multi,25302 Q RAG Long Context Multi,accepted,accepted/25302_Q_RAG_Long_Context_Multi.pdf,,,,,Fill dates and set contamination_ok=true only after local review.
+25599_Contrastive_Online_Meta_,25599 Contrastive Online Meta,rejected,rejected/25599_Contrastive_Online_Meta_.pdf,,,,,Fill dates and set contamination_ok=true only after local review.
+25601_Scaling_Laws_for_Generat,25601 Scaling Laws for Generat,rejected,rejected/25601_Scaling_Laws_for_Generat.pdf,,,,,Fill dates and set contamination_ok=true only after local review.
+25608_Style2Shape_Image_Style_,25608 Style2Shape Image Style,rejected,rejected/25608_Style2Shape_Image_Style_.pdf,,,,,Fill dates and set contamination_ok=true only after local review.
+25612_Adaptive_Mixing_of_Non_I,25612 Adaptive Mixing of Non I,rejected,rejected/25612_Adaptive_Mixing_of_Non_I.pdf,,,,,Fill dates and set contamination_ok=true only after local review.
+25613_Soft_Non_Diagonality_Pen,25613 Soft Non Diagonality Pen,rejected,rejected/25613_Soft_Non_Diagonality_Pen.pdf,,,,,Fill dates and set contamination_ok=true only after local review.
+25618_Contrastive_Code_Graph_E,25618 Contrastive Code Graph E,rejected,rejected/25618_Contrastive_Code_Graph_E.pdf,,,,,Fill dates and set contamination_ok=true only after local review.
+25628_Compositional_HyperModul,25628 Compositional HyperModul,rejected,rejected/25628_Compositional_HyperModul.pdf,,,,,Fill dates and set contamination_ok=true only after local review.
+25633_One_Shot_Style_Personali,25633 One Shot Style Personali,rejected,rejected/25633_One_Shot_Style_Personali.pdf,,,,,Fill dates and set contamination_ok=true only after local review.
+25639_Revisiting_Multilingual_,25639 Revisiting Multilingual,rejected,rejected/25639_Revisiting_Multilingual_.pdf,,,,,Fill dates and set contamination_ok=true only after local review.
+25649_Improving_Developer_Emot,25649 Improving Developer Emot,rejected,rejected/25649_Improving_Developer_Emot.pdf,,,,,Fill dates and set contamination_ok=true only after local review.
