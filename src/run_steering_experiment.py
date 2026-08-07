@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import gc
+import hashlib
 import json
 import math
 from contextlib import contextmanager
@@ -43,6 +44,7 @@ from review_bias import (
     trim_words,
     write_csv_known,
 )
+from steering_provenance import assert_resume_compatible
 
 
 DEFAULT_FAMILIES = [
@@ -248,6 +250,10 @@ def decoder_block(model: torch.nn.Module, layer: int) -> tuple[torch.nn.Module, 
     candidates = [
         ("model.layers", getattr(getattr(model, "model", None), "layers", None)),
         ("model.decoder.layers", getattr(getattr(getattr(model, "model", None), "decoder", None), "layers", None)),
+        (
+            "model.language_model.layers",
+            getattr(getattr(getattr(model, "model", None), "language_model", None), "layers", None),
+        ),
         ("transformer.h", getattr(getattr(model, "transformer", None), "h", None)),
         ("gpt_neox.layers", getattr(getattr(model, "gpt_neox", None), "layers", None)),
     ]
@@ -373,6 +379,9 @@ def load_packet_no_cache(row: dict[str, Any], paper_root: Path, max_words: int) 
             if len(text.split()) < 500:
                 raise RuntimeError("local PDF extraction returned too little text")
             packet = packet_from_text(text, row.get("title", ""), max_words)
+        info["packet_sha256"] = hashlib.sha256(packet.encode("utf-8")).hexdigest()
+        info["source_sha256"] = hashlib.sha256(source.read_bytes()).hexdigest()
+        info["packet_words"] = len(packet.split())
         return packet, info
     except Exception as exc:
         info["extraction_failed"] = True
@@ -702,6 +711,7 @@ def main() -> None:
 
     papers, packets, packet_info, contamination_summary = selected_papers(args)
     conditions = get_review_conditions(condition_ids=args.conditions, include_combined=True)
+    assert_resume_compatible(out_dir, results_path, vars(args), packet_info)
     model_configs = [resolve_model_config(name) for name in args.models]
     vector_info: dict[str, Any] = {}
     skip_keys = completed_keys(results_path) if not args.overwrite else set()

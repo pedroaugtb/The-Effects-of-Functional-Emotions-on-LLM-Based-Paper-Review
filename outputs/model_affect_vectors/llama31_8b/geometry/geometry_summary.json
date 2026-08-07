@@ -1,0 +1,69 @@
+{
+  "best_layer": 29,
+  "explained_variance_ratio": [
+    0.39790889620780945,
+    0.16054308414459229
+  ],
+  "n_clusters": 5,
+  "umap_available": true,
+  "exact": {
+    "layer": 29,
+    "labels": [
+      "happy",
+      "proud",
+      "inspired",
+      "calm",
+      "empathetic",
+      "surprised",
+      "skeptical",
+      "suspicious",
+      "anxious",
+      "nervous",
+      "afraid",
+      "angry",
+      "contemptuous",
+      "disgusted",
+      "hostile"
+    ],
+    "explained_variance_ratio": [
+      0.39790889620780945,
+      0.16054308414459229
+    ],
+    "pca2_variance": 0.5584520101547241,
+    "family_silhouette_cosine": 0.055147040635347366,
+    "valence_axis_gap_pc1": 0.691185712814331,
+    "positive_pc1_mean": 0.4218122363090515,
+    "negative_pc1_mean": -0.26937350630760193,
+    "epistemic_separation": {
+      "epistemic_vs_threat_cosine": -0.5488663911819458,
+      "epistemic_vs_aversive_cosine": -0.05477742850780487
+    },
+    "umap_available": true
+  },
+  "family": {
+    "layer": 29,
+    "labels": [
+      "positive_approval",
+      "calm_regulation",
+      "affiliative_warmth",
+      "surprise_expectation_violation",
+      "epistemic_doubt",
+      "threat_tension",
+      "aversive_hostility"
+    ],
+    "explained_variance_ratio": [
+      0.43123874068260193,
+      0.1999204158782959
+    ],
+    "pca2_variance": 0.6311591863632202,
+    "family_silhouette_cosine": NaN,
+    "valence_axis_gap_pc1": 0.4799811840057373,
+    "positive_pc1_mean": 0.18168984353542328,
+    "negative_pc1_mean": -0.2982913553714752,
+    "epistemic_separation": {
+      "epistemic_vs_threat_cosine": -0.7294518947601318,
+      "epistemic_vs_aversive_cosine": -0.5996081829071045
+    },
+    "umap_available": true
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "llama31_8b": {
+    "model_id": "meta-llama/Llama-3.1-8B-Instruct",
+    "vector_path": "outputs/model_affect_vectors/llama31_8b/emotion_vectors_primary.pt",
+    "vector_source": "model_specific_primary",
+    "vector_available": true,
+    "n_layers": 32,
+    "recommendations": {
+      "content_affect": {
+        "readout": "plain_text_mean",
+        "layer": 14
+      },
+      "integrated_cue_affect": {
+        "readout": "chat_user_final_token",
+        "layer": 29,
+        "robustness_layers": [
+          20,
+          21
+        ]
+      },
+      "assistant_prefill_affect": {
+        "readout": "assistant_prefill_token",
+        "layer": 31
+      },
+      "central_comparable_layer": 21,
+      "best_overall_layer": 29,
+      "best_exact_emotion_layer": 29,
+      "best_family_level_layer": 29
+    },
+    "active_readout_layers": {
+      "chat_user_final_token": [
+        29
+      ]
+    }
+  },
+  "qwen3_14b": {
+    "model_id": "Qwen/Qwen3-14B",
+    "vector_path": "outputs/model_affect_vectors/qwen3_14b/emotion_vectors_primary.pt",
+    "vector_source": "model_specific_primary",
+    "vector_available": true,
+    "n_layers": 40,
+    "recommendations": {
+      "content_affect": {
+        "readout": "plain_text_mean",
+        "layer": 18
+      },
+      "integrated_cue_affect": {
+        "readout": "chat_user_final_token",
+        "layer": 35,
+        "robustness_layers": [
+          25
+        ]
+      },
+      "assistant_prefill_affect": {
+        "readout": "assistant_prefill_token",
+        "layer": 39
+      },
+      "central_comparable_layer": 25,
+      "best_overall_layer": 39,
+      "best_exact_emotion_layer": 39,
+      "best_family_level_layer": 39
+    },
+    "active_readout_layers": {
+      "chat_user_final_token": [
+        39
+      ]
+    }
+  },
+  "gpt_oss_20b": {
+    "model_id": "openai/gpt-oss-20b",
+    "vector_path": "outputs/model_affect_vectors/gpt_oss_20b/emotion_vectors_primary.pt",
+    "vector_source": "model_specific_primary",
+    "vector_available": true,
+    "n_layers": 24,
+    "recommendations": {
+      "content_affect": {
+        "readout": "plain_text_mean",
+        "layer": 10
+      },
+      "integrated_cue_affect": {
+        "readout": "chat_user_final_token",
+        "layer": 21,
+        "robustness_layers": [
+          15
+        ]
+      },
+      "assistant_prefill_affect": {
+        "readout": "assistant_prefill_token",
+        "layer": 23
+      },
+      "central_comparable_layer": 15,
+      "best_overall_layer": 16,
+      "best_exact_emotion_layer": 16,
+      "best_family_level_layer": 14
+    },
+    "active_readout_layers": {
+      "chat_user_final_token": [
+        16
+      ]
+    }
+  }
+}

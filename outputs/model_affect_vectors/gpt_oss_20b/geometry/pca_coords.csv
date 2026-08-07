@@ -1,0 +1,16 @@
+label,emotion,family,pc1,pc2
+happy,happy,positive_approval,-0.83511597,-0.22996596
+proud,proud,positive_approval,-0.82345307,-0.25596324
+inspired,inspired,positive_approval,-0.48021305,-0.7177644
+calm,calm,calm_regulation,-0.50379,-0.2371001
+empathetic,empathetic,affiliative_warmth,0.5726516,0.31494313
+surprised,surprised,surprise_expectation_violation,-0.30811867,0.48581827
+skeptical,skeptical,epistemic_doubt,-0.27210063,0.615112
+suspicious,suspicious,epistemic_doubt,-0.2877887,0.47558144
+anxious,anxious,threat_tension,0.8201369,-0.33395824
+nervous,nervous,threat_tension,-0.22801523,-0.51818675
+afraid,afraid,threat_tension,0.8643274,-0.32504746
+angry,angry,aversive_hostility,0.6673051,-0.010412223
+contemptuous,contemptuous,aversive_hostility,-0.3864716,0.48736027
+disgusted,disgusted,aversive_hostility,0.8514509,-0.096651934
+hostile,hostile,aversive_hostility,0.34919524,0.34623522

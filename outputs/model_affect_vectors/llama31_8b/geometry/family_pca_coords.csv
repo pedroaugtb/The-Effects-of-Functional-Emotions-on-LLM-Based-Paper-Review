@@ -1,0 +1,8 @@
+label,emotion,family,pc1,pc2
+positive_approval,positive_approval,positive_approval,0.5785642,-0.29973358
+calm_regulation,calm_regulation,calm_regulation,0.6263069,-0.16607992
+affiliative_warmth,affiliative_warmth,affiliative_warmth,-0.65980166,0.64764506
+surprise_expectation_violation,surprise_expectation_violation,surprise_expectation_violation,0.34980473,-0.16910271
+epistemic_doubt,epistemic_doubt,epistemic_doubt,0.620516,0.62178826
+threat_tension,threat_tension,threat_tension,-0.9287914,-0.01714235
+aversive_hostility,aversive_hostility,aversive_hostility,-0.58659863,-0.617375

@@ -12,19 +12,22 @@ from typing import Sequence
 
 import torch
 from tqdm import tqdm
-from transformers import AutoModelForCausalLM, AutoTokenizer
+from transformers import AutoConfig, AutoModelForCausalLM, AutoModelForImageTextToText, AutoTokenizer
 
 
 GPT_OSS_KERNELS_MIN_VERSION = (0, 12, 0)
 GPT_OSS_DEFAULT_GPU_MEMORY_RESERVE_MB = 2048
 GPT_OSS_DEFAULT_MIN_FREE_GPU_MB = 8192
 GPT_OSS_DEFAULT_GPU_MEMORY_FRACTION = 0.92
+MISTRAL3_DEFAULT_MIN_TOTAL_FREE_GPU_MB = 57000
+MISTRAL3_DEFAULT_GPU_MEMORY_RESERVE_MB = 6144
+MISTRAL3_DEFAULT_GPU_MEMORY_FRACTION = 0.80
 
 
 @dataclass
 class LoadedModel:
     tokenizer: AutoTokenizer
-    model: AutoModelForCausalLM
+    model: torch.nn.Module
     device: str
     model_name: str | None = None
 
@@ -57,6 +60,11 @@ def resolve_dtype(dtype: str) -> torch.dtype:
 def _is_gpt_oss_model(model_name: str) -> bool:
     key = model_name.lower().replace("_", "-")
     return "gpt-oss" in key
+
+
+def _is_mistral3_model(model_name: str) -> bool:
+    key = model_name.lower().replace("_", "-")
+    return "mistral-small-3." in key or "mistral3" in key
 
 
 def _parse_version_tuple(version: str) -> tuple[int, int, int]:
@@ -208,6 +216,30 @@ def _format_gpu_snapshot(gpus: list[GPUMemory] | None = None) -> str:
     lines.append(_gpu_process_report())
     return "\n".join(lines)
 
+def _require_mistral3_memory(model_name: str, device_map: str) -> None:
+    if not _is_mistral3_model(model_name):
+        return
+    if os.environ.get("ALLOW_MISTRAL3_CPU_OFFLOAD") == "1":
+        return
+    if device_map not in {"auto", "balanced", "balanced_low_0", "sequential"}:
+        return
+    if not torch.cuda.is_available():
+        return
+    gpus = _visible_gpu_memory()
+    if not gpus:
+        return
+    required_mb = _env_int(
+        "MISTRAL3_MIN_TOTAL_FREE_GPU_MB",
+        MISTRAL3_DEFAULT_MIN_TOTAL_FREE_GPU_MB,
+    )
+    free_mb = sum(gpu.free_mb for gpu in gpus)
+    if free_mb < required_mb:
+        raise RuntimeError(
+            f"{model_name} needs about 55 GB of GPU RAM in bf16/fp16, but the visible GPUs "
+            f"currently have only {free_mb} MiB free in total.\n{_format_gpu_snapshot(gpus)}\n"
+            "Wait for both GPUs to be clear, or set ALLOW_MISTRAL3_CPU_OFFLOAD=1 for deliberate CPU offload."
+        )
+
 
 def _gpt_oss_max_memory(device_map: str) -> dict[int | str, str] | None:
     if os.environ.get("DISABLE_GPT_OSS_AUTO_MAX_MEMORY") == "1":
@@ -233,7 +265,10 @@ def _gpt_oss_max_memory(device_map: str) -> dict[int | str, str] | None:
         if gpu.free_mb < min_free_mb:
             insufficient.append(gpu)
             continue
-        if explicit_mb:
+        per_gpu_mb = os.environ.get(f"GPT_OSS_MAX_MEMORY_MB_GPU_{gpu.logical_index}")
+        if per_gpu_mb:
+            usable_mb = _env_int(f"GPT_OSS_MAX_MEMORY_MB_GPU_{gpu.logical_index}", 0)
+        elif explicit_mb:
             usable_mb = _env_int("GPT_OSS_MAX_MEMORY_MB", 0)
         else:
             usable_mb = min(
@@ -264,10 +299,67 @@ def _gpt_oss_max_memory(device_map: str) -> dict[int | str, str] | None:
     return max_memory
 
 
+
+def _mistral3_max_memory(device_map: str) -> dict[int | str, str] | None:
+    if os.environ.get("ALLOW_MISTRAL3_CPU_OFFLOAD") != "1":
+        return None
+    if device_map not in {"auto", "balanced", "balanced_low_0", "sequential"}:
+        return None
+    if not torch.cuda.is_available():
+        return None
+
+    gpus = _visible_gpu_memory()
+    if not gpus:
+        return None
+
+    reserve_mb = _env_int(
+        "MISTRAL3_GPU_MEMORY_RESERVE_MB",
+        MISTRAL3_DEFAULT_GPU_MEMORY_RESERVE_MB,
+    )
+    fraction = _env_float(
+        "MISTRAL3_GPU_MEMORY_FRACTION",
+        MISTRAL3_DEFAULT_GPU_MEMORY_FRACTION,
+    )
+    explicit_mb = os.environ.get("MISTRAL3_MAX_MEMORY_MB")
+    cpu_memory = os.environ.get("MISTRAL3_CPU_MAX_MEMORY", "160GiB")
+
+    max_memory: dict[int | str, str] = {}
+    for gpu in gpus:
+        per_gpu_name = f"MISTRAL3_MAX_MEMORY_MB_GPU_{gpu.logical_index}"
+        if os.environ.get(per_gpu_name):
+            usable_mb = _env_int(per_gpu_name, 0)
+        elif explicit_mb:
+            usable_mb = _env_int("MISTRAL3_MAX_MEMORY_MB", 0)
+        else:
+            usable_mb = min(
+                int(gpu.free_mb - reserve_mb),
+                int(gpu.total_mb * fraction),
+            )
+        if usable_mb <= 0 or usable_mb >= gpu.free_mb:
+            raise RuntimeError(
+                f"Invalid Mistral max_memory for cuda:{gpu.logical_index}: {usable_mb} MiB "
+                f"with only {gpu.free_mb} MiB free. Leave activation headroom with "
+                f"{per_gpu_name}=<MiB>."
+            )
+        max_memory[gpu.logical_index] = f"{usable_mb}MiB"
+
+    max_memory["cpu"] = cpu_memory
+    gpu_bits = ", ".join(f"cuda:{k}={v}" for k, v in max_memory.items() if isinstance(k, int))
+    print(
+        f"[model_utils] Mistral CPU offload enabled: {gpu_bits}, cpu={cpu_memory}.",
+        file=sys.stderr,
+    )
+    return max_memory
+
+
 def _model_load_kwargs(model_name: str, device_map: str) -> dict:
     kwargs = {}
     if _is_gpt_oss_model(model_name):
         max_memory = _gpt_oss_max_memory(device_map)
+        if max_memory:
+            kwargs["max_memory"] = max_memory
+    elif _is_mistral3_model(model_name):
+        max_memory = _mistral3_max_memory(device_map)
         if max_memory:
             kwargs["max_memory"] = max_memory
     return kwargs
@@ -290,6 +382,19 @@ def _raise_model_load_error(model_name: str, exc: RuntimeError) -> None:
             "(for example GPT_OSS_MAX_MEMORY_MB=20000 on a 32 GB GPU).\n"
             f"Original error: {message}"
         ) from exc
+    if _is_mistral3_model(model_name) and (
+        "out of memory" in lower
+        or "not enough memory" in lower
+        or "meta device" in lower
+    ):
+        raise RuntimeError(
+            f"Failed to load {model_name} with the configured GPU/CPU placement.\n"
+            f"{_format_gpu_snapshot()}\n"
+            "Enable controlled BF16 CPU offload with ALLOW_MISTRAL3_CPU_OFFLOAD=1 and "
+            "reserve activation memory using MISTRAL3_MAX_MEMORY_MB_GPU_0 and "
+            "MISTRAL3_MAX_MEMORY_MB_GPU_1.\n"
+            f"Original error: {message}"
+        ) from exc
     raise exc
 
 
@@ -301,17 +406,38 @@ def load_hf_model(
 ) -> LoadedModel:
     _require_gpt_oss_kernels(model_name)
     torch_dtype = resolve_dtype(dtype)
+    _require_mistral3_memory(model_name, device_map)
     effective_trust_remote_code = trust_remote_code or ("gpt-oss" in model_name.lower())
     model_kwargs = _model_load_kwargs(model_name, device_map)
-    tokenizer = AutoTokenizer.from_pretrained(
-        model_name,
-        use_fast=True,
-        trust_remote_code=effective_trust_remote_code,
-    )
+    if _is_mistral3_model(model_name):
+        try:
+            from transformers import MistralCommonBackend
+
+            tokenizer = MistralCommonBackend.from_pretrained(model_name)
+        except (ImportError, OSError, ValueError) as tokenizer_exc:
+            raise RuntimeError(
+                f"Could not load the official Mistral tokenizer for {model_name}. "
+                "Install mistral-common>=1.6.2 in this environment and retry."
+            ) from tokenizer_exc
+    else:
+        tokenizer = AutoTokenizer.from_pretrained(
+            model_name,
+            use_fast=True,
+            trust_remote_code=effective_trust_remote_code,
+        )
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
+    config = AutoConfig.from_pretrained(
+        model_name,
+        trust_remote_code=effective_trust_remote_code,
+    )
+    model_loader = (
+        AutoModelForImageTextToText
+        if getattr(config, "model_type", "") == "mistral3"
+        else AutoModelForCausalLM
+    )
     try:
-        model = AutoModelForCausalLM.from_pretrained(
+        model = model_loader.from_pretrained(
             model_name,
             torch_dtype=torch_dtype,
             device_map=device_map,
@@ -331,6 +457,18 @@ def _input_device(model) -> torch.device:
         return model.get_input_embeddings().weight.device
     except Exception:
         return next(model.parameters()).device
+
+
+def _validate_input_ids(model, input_ids: torch.Tensor) -> None:
+    embeddings = model.get_input_embeddings()
+    vocab_size = int(embeddings.num_embeddings)
+    min_id = int(input_ids.min().item())
+    max_id = int(input_ids.max().item())
+    if min_id < 0 or max_id >= vocab_size:
+        raise ValueError(
+            f"Tokenizer/model vocabulary mismatch: token IDs span [{min_id}, {max_id}], "
+            f"but the input embedding table has {vocab_size} rows."
+        )
 
 
 def hidden_state_forward(model, **kwargs):
@@ -370,6 +508,7 @@ def generate_chat_completion(
     messages.append({"role": "user", "content": user_prompt})
     rendered = loaded.tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
     toks = loaded.tokenizer(rendered, return_tensors="pt")
+    _validate_input_ids(loaded.model, toks["input_ids"])
     device = _input_device(loaded.model)
     toks = {k: v.to(device) for k, v in toks.items()}
     out = loaded.model.generate(
@@ -438,6 +577,7 @@ def pooled_hidden_states_for_texts(
             truncation=True,
             max_length=max_length,
         )
+        _validate_input_ids(loaded.model, toks["input_ids"])
         toks = {k: v.to(device) for k, v in toks.items()}
         out = hidden_state_forward(loaded.model, **toks)
         pooled = _pool_last_hidden_states(out.hidden_states, toks["attention_mask"], start_token=start_token)
@@ -472,6 +612,7 @@ def colon_hidden_states_for_chat_prompts(
             truncation=True,
             max_length=max_length,
         )
+        _validate_input_ids(loaded.model, toks["input_ids"])
         toks = {k: v.to(device) for k, v in toks.items()}
         out = hidden_state_forward(loaded.model, **toks)
         hs = _stack_hidden_float32_cpu(out.hidden_states)  # [B, L, T, D]

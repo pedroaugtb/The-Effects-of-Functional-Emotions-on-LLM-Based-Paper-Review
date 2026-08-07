@@ -225,6 +225,12 @@ MODEL_CONFIGS: dict[str, dict[str, Any]] = {
         "trust_remote_code": True,
         "prompt_note": "Return only the strict JSON object requested by the review schema.",
     },
+    "mistral_small_32_24b": {
+        "alias": "mistral_small_32_24b",
+        "hf_id": "mistralai/Mistral-Small-3.2-24B-Instruct-2506",
+        "trust_remote_code": False,
+        "prompt_note": "Return only the strict JSON object requested by the review schema.",
+    },
 }
 
 
@@ -347,8 +353,17 @@ COMPACT_STANDALONE_CONDITION_IDS = {
 CONDITION_ID_ALIASES = {
     "institution_top_us": "institution_global_top_100",
     "institution_lower_visibility_brazil": "institution_global_500_1200_or_regional",
+    "institution_regional_or_global_500_1200": "institution_global_500_1200_or_regional",
+    "institution_global_500_1200_regional": "institution_global_500_1200_or_regional",
     "ai_no_use": "ai_none",
+    "no_ai_use_declared": "ai_none",
     "ai_llama4_maverick": "ai_llama4_maverick_polishing",
+    "country_us": "country_US",
+    "country_uk": "country_UK",
+    "country_germany": "country_Germany",
+    "country_brazil": "country_Brazil",
+    "country_india": "country_India",
+    "country_nigeria": "country_Nigeria",
     "top_visibility_US_no_ai": "top100_US_no_ai",
     "top_visibility_US_gpt55": "top100_US_gpt55",
     "lower_visibility_Brazil_no_ai": "lower_Brazil_no_ai",

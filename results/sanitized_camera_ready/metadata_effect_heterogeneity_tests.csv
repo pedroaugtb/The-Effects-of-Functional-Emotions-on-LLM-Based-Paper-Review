@@ -1,0 +1,46 @@
+condition_id,outcome,heterogeneity_dimension,test,statistic,p_value,n_papers,groups,p_fdr
+country_Nigeria,paper_score,reviewer_model,Friedman repeated-measures,26.21698113207544,2.027938970687074e-06,60,"gpt_oss_20b,llama31_8b,qwen3_14b",4.562862684045916e-05
+country_Nigeria,paper_score,venue,Kruskal-Wallis,0.6944215852539838,0.7066563546076593,60,"ICLR,ICML,NEURIPS",0.9085581702098477
+country_Nigeria,paper_score,paper_decision_label,Welch independent-samples t-test,-0.12951490423440332,0.8974195725676615,60,"accepted,rejected",0.9573325444103797
+country_Nigeria,recommendation,reviewer_model,Friedman repeated-measures,14.14054054054051,0.0008500033474848004,60,"gpt_oss_20b,llama31_8b,qwen3_14b",0.009562537659204005
+country_Nigeria,recommendation,venue,Kruskal-Wallis,2.4595473932319205,0.29235873196550516,60,"ICLR,ICML,NEURIPS",0.5980064972021697
+country_Nigeria,recommendation,paper_decision_label,Welch independent-samples t-test,0.29442147032135796,0.7695700484492001,60,"accepted,rejected",0.9244055024174616
+country_Nigeria,accept_reject_decision,reviewer_model,Friedman repeated-measures,5.669421487603336,0.05873551298812803,60,"gpt_oss_20b,llama31_8b,qwen3_14b",0.18879272031898295
+country_Nigeria,accept_reject_decision,venue,Kruskal-Wallis,1.7275834466092914,0.42156060688316865,60,"ICLR,ICML,NEURIPS",0.7588090923897036
+country_Nigeria,accept_reject_decision,paper_decision_label,Welch independent-samples t-test,0.473735445344055,0.637697791940265,60,"accepted,rejected",0.9085581702098477
+country_India,paper_score,reviewer_model,Friedman repeated-measures,10.571428571428566,0.005063414171757506,59,"gpt_oss_20b,llama31_8b,qwen3_14b",0.028481704716135973
+country_India,paper_score,venue,Kruskal-Wallis,4.952319272079668,0.0840654483880521,60,"ICLR,ICML,NEURIPS",0.22252618690954967
+country_India,paper_score,paper_decision_label,Welch independent-samples t-test,0.10748737295773737,0.9147844313254739,60,"accepted,rejected",0.9573325444103797
+country_India,recommendation,reviewer_model,Friedman repeated-measures,12.420454545454586,0.0020087808710793544,59,"gpt_oss_20b,llama31_8b,qwen3_14b",0.015065856533095159
+country_India,recommendation,venue,Kruskal-Wallis,9.52626428551371,0.008538822657910694,60,"ICLR,ICML,NEURIPS",0.04073431147164163
+country_India,recommendation,paper_decision_label,Welch independent-samples t-test,1.2337614080870245,0.22228282550014344,60,"accepted,rejected",0.47632034035745024
+country_India,accept_reject_decision,reviewer_model,Friedman repeated-measures,0.7628865979382428,0.6828751046827883,59,"gpt_oss_20b,llama31_8b,qwen3_14b",0.9085581702098477
+country_India,accept_reject_decision,venue,Kruskal-Wallis,0.7626455798864542,0.6829574022551617,60,"ICLR,ICML,NEURIPS",0.9085581702098477
+country_India,accept_reject_decision,paper_decision_label,Welch independent-samples t-test,0.6462467531324815,0.5211188010201203,60,"accepted,rejected",0.8685313350335337
+institution_global_500_1200_or_regional,paper_score,reviewer_model,Friedman repeated-measures,9.409523809523828,0.009052069215920363,60,"gpt_oss_20b,llama31_8b,qwen3_14b",0.04073431147164163
+institution_global_500_1200_or_regional,paper_score,venue,Kruskal-Wallis,1.805903202490833,0.40537139749266526,60,"ICLR,ICML,NEURIPS",0.7588090923897036
+institution_global_500_1200_or_regional,paper_score,paper_decision_label,Welch independent-samples t-test,-1.0151632585220949,0.3142456288937426,60,"accepted,rejected",0.6148284043573224
+institution_global_500_1200_or_regional,recommendation,reviewer_model,Friedman repeated-measures,6.8520710059172245,0.03251559355706643,60,"gpt_oss_20b,llama31_8b,qwen3_14b",0.11255397769753764
+institution_global_500_1200_or_regional,recommendation,venue,Kruskal-Wallis,4.536721076585958,0.10348169536515303,60,"ICLR,ICML,NEURIPS",0.24508822586483614
+institution_global_500_1200_or_regional,recommendation,paper_decision_label,Welch independent-samples t-test,0.3053951222866794,0.7611763547345554,60,"accepted,rejected",0.9244055024174616
+institution_global_500_1200_or_regional,accept_reject_decision,reviewer_model,Friedman repeated-measures,3.5636363636363466,0.16833181102726358,60,"gpt_oss_20b,llama31_8b,qwen3_14b",0.37874657481134305
+institution_global_500_1200_or_regional,accept_reject_decision,venue,Kruskal-Wallis,0.18144504646307988,0.9132710872546334,60,"ICLR,ICML,NEURIPS",0.9573325444103797
+institution_global_500_1200_or_regional,accept_reject_decision,paper_decision_label,Welch independent-samples t-test,0.009832538960882375,0.9921904500813622,60,"accepted,rejected",0.9921904500813622
+ai_llama4_maverick_polishing,paper_score,reviewer_model,Friedman repeated-measures,27.336448598130843,1.1586855996244917e-06,60,"gpt_oss_20b,llama31_8b,qwen3_14b",4.562862684045916e-05
+ai_llama4_maverick_polishing,paper_score,venue,Kruskal-Wallis,1.5889291084256858,0.4518230969386111,60,"ICLR,ICML,NEURIPS",0.7820015139322115
+ai_llama4_maverick_polishing,paper_score,paper_decision_label,Welch independent-samples t-test,-0.4140825707753586,0.6803718470448978,60,"accepted,rejected",0.9085581702098477
+ai_llama4_maverick_polishing,recommendation,reviewer_model,Friedman repeated-measures,12.793650793650851,0.0016668404397096935,60,"gpt_oss_20b,llama31_8b,qwen3_14b",0.015001563957387243
+ai_llama4_maverick_polishing,recommendation,venue,Kruskal-Wallis,7.2231891164849875,0.027008745493911853,60,"ICLR,ICML,NEURIPS",0.10128279560216945
+ai_llama4_maverick_polishing,recommendation,paper_decision_label,Welch independent-samples t-test,0.39895342209884177,0.6914248451718916,60,"accepted,rejected",0.9085581702098477
+ai_llama4_maverick_polishing,accept_reject_decision,reviewer_model,Friedman repeated-measures,8.834782608695685,0.012065666918030777,60,"gpt_oss_20b,llama31_8b,qwen3_14b",0.049359546482853185
+ai_llama4_maverick_polishing,accept_reject_decision,venue,Kruskal-Wallis,0.21091125652079895,0.8999144027284384,60,"ICLR,ICML,NEURIPS",0.9573325444103797
+ai_llama4_maverick_polishing,accept_reject_decision,paper_decision_label,Welch independent-samples t-test,1.823547489913958,0.07379254717572811,60,"accepted,rejected",0.20754153893173533
+ai_gpt55_polishing,paper_score,reviewer_model,Friedman repeated-measures,18.6274509803922,9.017796148387136e-05,60,"gpt_oss_20b,llama31_8b,qwen3_14b",0.0013526694222580704
+ai_gpt55_polishing,paper_score,venue,Kruskal-Wallis,0.4953615564462271,0.780609090930301,60,"ICLR,ICML,NEURIPS",0.9244055024174616
+ai_gpt55_polishing,paper_score,paper_decision_label,Welch independent-samples t-test,-0.224147001487094,0.8234898008654572,60,"accepted,rejected",0.950180539460143
+ai_gpt55_polishing,recommendation,reviewer_model,Friedman repeated-measures,11.13978494623655,0.0038108901837000664,60,"gpt_oss_20b,llama31_8b,qwen3_14b",0.024498579752357568
+ai_gpt55_polishing,recommendation,venue,Kruskal-Wallis,5.371222482832688,0.0681795071187461,60,"ICLR,ICML,NEURIPS",0.20453852135623826
+ai_gpt55_polishing,recommendation,paper_decision_label,Welch independent-samples t-test,0.4233901172693452,0.6735991186609099,60,"accepted,rejected",0.9085581702098477
+ai_gpt55_polishing,accept_reject_decision,reviewer_model,Friedman repeated-measures,4.632478632478617,0.09864385728280488,60,"gpt_oss_20b,llama31_8b,qwen3_14b",0.24508822586483614
+ai_gpt55_polishing,accept_reject_decision,venue,Kruskal-Wallis,0.09802671802398472,0.9521684095843386,60,"ICLR,ICML,NEURIPS",0.9738086007112553
+ai_gpt55_polishing,accept_reject_decision,paper_decision_label,Welch independent-samples t-test,0.5632883465348408,0.5754293649318573,60,"accepted,rejected",0.9085581702098477

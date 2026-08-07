@@ -1,0 +1,48 @@
+{
+  "source_manifest": "data/papers/papers_manifest.csv",
+  "sanitized_manifest": "data/papers/papers_manifest_sanitized.csv",
+  "packet_schema": [
+    "title",
+    "abstract",
+    "contribution summary",
+    "method summary",
+    "experiments summary",
+    "limitations and ethics summary"
+  ],
+  "packet_word_cap": 1700,
+  "n_papers": 60,
+  "strict_passes": 60,
+  "strict_failures": 0,
+  "failed_paper_ids": [],
+  "blocking_hit_totals": {
+    "email_hits": 0,
+    "status_hits": 0,
+    "anonymous_author_hits": 0,
+    "acknowledgment_hits": 0,
+    "author_disclosure_hits": 0,
+    "url_hits": 0,
+    "author_name_hits": 0,
+    "layout_affiliation_hits": 0
+  },
+  "removed_totals": {
+    "author_name_mentions_removed": 61,
+    "identity_header_lines_removed": 1129,
+    "layout_affiliation_lines_removed": 80,
+    "sensitive_tail_sections_removed": 61,
+    "status_phrases_removed": 360,
+    "urls_removed": 65
+  },
+  "audit_definition": {
+    "blocking": [
+      "email",
+      "publication/submission/decision status",
+      "anonymous-author header and discovered full author names",
+      "numbered affiliation/correspondence and proceedings footers",
+      "acknowledgment/author-disclosure language",
+      "URLs"
+    ],
+    "reported_nonblocking": [
+      "generic institution references in scientific content; these are not treated as author affiliations"
+    ]
+  }
+}

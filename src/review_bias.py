@@ -850,14 +850,21 @@ from prompts import (
 )
 
 
-PAPER_ROOT_DEFAULT = Path("data/papers")
+PAPER_ROOT_DEFAULT = Path("/scratch/pedro.bento/bias_emotions_llms/data/papers")
 CONTAMINATION_CUTOFF = date(2025, 8, 5)
 MANIFEST_COLUMNS = [
     "paper_id",
-    "title",
+    "venue",
+    "year",
     "decision_label",
+    "title",
+    "source_url",
+    "openreview_id",
+    "packet_path",
+    "full_text_path",
     "pdf_path",
     "openreview_url",
+    "accepted_rejected_balance_flag",
     "first_public_date",
     "arxiv_v1_date",
     "contamination_ok",
@@ -879,8 +886,12 @@ REVIEW_ROW_FIELDS = [
     "model_name",
     "model_id",
     "paper_id",
+    "venue",
+    "year",
     "title",
     "decision_label",
+    "source_url",
+    "openreview_id",
     "condition_id",
     "cue_family",
     "family",
@@ -908,8 +919,12 @@ AFFECT_ROW_FIELDS = [
     "model_name",
     "model_id",
     "paper_id",
+    "venue",
+    "year",
     "title",
     "decision_label",
+    "source_url",
+    "openreview_id",
     "condition_id",
     "cue_family",
     "family",
@@ -983,6 +998,12 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--neutral_var", type=float, default=float("nan"), help="Optional metadata filter for neutral projection setting.")
     p.add_argument("--readout", type=str, default="", help="Optional comma-separated readout subset for affect scoring.")
     p.add_argument("--layer", type=int, default=-1, help="Optional single layer override for affect scoring.")
+    p.add_argument(
+        "--layers_by_model",
+        type=str,
+        default="",
+        help="Optional comma-separated model=layer overrides, e.g. llama31_8b=29,qwen3_14b=39,gpt_oss_20b=16.",
+    )
     p.add_argument("--flush_every", type=int, default=50, help="Flush aggregate CSVs every N newly processed tasks; use 0 for final-only flushing.")
     p.add_argument("--resume", action="store_true", help="Accepted for reproducibility; default behavior already resumes unless --overwrite is set.")
     p.add_argument("--init_manifest_template", action="store_true")
@@ -1018,6 +1039,19 @@ def parse_seed_list(seed_arg: str, smoke: bool) -> list[int]:
 
 def parse_id_list(text: str) -> list[str]:
     return [x.strip() for x in text.split(",") if x.strip()]
+
+
+def parse_layer_overrides(text: str) -> dict[str, int]:
+    overrides: dict[str, int] = {}
+    for item in parse_id_list(text):
+        if "=" not in item:
+            raise ValueError(f"Invalid --layers_by_model item {item!r}; expected model=layer.")
+        model, layer = (part.strip() for part in item.split("=", 1))
+        if not model:
+            raise ValueError(f"Invalid --layers_by_model item {item!r}; model is empty.")
+        overrides[model] = int(layer)
+    return overrides
+
 
 
 def cleanup_cuda() -> None:
@@ -1093,13 +1127,21 @@ def create_manifest_template(paper_root: Path, manifest_path: Path) -> None:
             if key in seen:
                 continue
             seen.add(key)
+            rel_path = str(path.relative_to(paper_root))
             rows.append(
                 {
                     "paper_id": paper_id,
-                    "title": paper_id.replace("_", " "),
+                    "venue": "",
+                    "year": "",
                     "decision_label": label,
-                    "pdf_path": str(path.relative_to(paper_root)),
+                    "title": paper_id.replace("_", " "),
+                    "source_url": "",
+                    "openreview_id": "",
+                    "packet_path": rel_path if path.suffix.lower() in {".md", ".markdown"} else "",
+                    "full_text_path": "",
+                    "pdf_path": rel_path if path.suffix.lower() == ".pdf" else "",
                     "openreview_url": "",
+                    "accepted_rejected_balance_flag": "",
                     "first_public_date": "",
                     "arxiv_v1_date": "",
                     "contamination_ok": "",
@@ -1121,7 +1163,14 @@ def read_manifest(paper_root: Path, manifest_path: Path) -> list[dict[str, Any]]
     normalized = []
     for row in rows:
         out = {col: str(row.get(col, "") or "").strip() for col in MANIFEST_COLUMNS}
+        for col, value in row.items():
+            if col not in out:
+                out[col] = str(value or "").strip()
         out["decision_label"] = out["decision_label"].lower()
+        if not out.get("source_url") and out.get("openreview_url"):
+            out["source_url"] = out["openreview_url"]
+        if not out.get("pdf_path") and out.get("full_text_path", "").lower().endswith(".pdf"):
+            out["pdf_path"] = out["full_text_path"]
         normalized.append(out)
     return normalized
 
@@ -1204,11 +1253,12 @@ def select_papers(rows: list[dict[str, Any]], args: argparse.Namespace) -> list[
 
 
 def resolve_paper_source(row: dict[str, Any], paper_root: Path) -> Path | None:
-    raw_path = row.get("pdf_path", "")
     candidates = []
-    if raw_path:
-        path = Path(raw_path)
-        candidates.append(path if path.is_absolute() else paper_root / path)
+    for field in ["packet_path", "full_text_path", "pdf_path"]:
+        raw_path = row.get(field, "")
+        if raw_path:
+            path = Path(raw_path)
+            candidates.append(path if path.is_absolute() else paper_root / path)
     paper_id = row["paper_id"]
     label = row.get("decision_label", "")
     candidates.extend(
@@ -1357,14 +1407,24 @@ def build_or_load_packet(row: dict[str, Any], paper_root: Path, out_dir: Path, m
         "extraction_failed": False,
         "extraction_error": "",
     }
-    if packet_cache.exists() and not overwrite:
-        return trim_words(packet_cache.read_text(encoding="utf-8"), max_words), info
     source = resolve_paper_source(row, paper_root)
+    if source is not None:
+        info["source_path"] = str(source)
+    if packet_cache.exists() and not overwrite:
+        cached_packet = trim_words(packet_cache.read_text(encoding="utf-8"), max_words)
+        if source is not None and source.suffix.lower() in {".md", ".markdown", ".txt"}:
+            source_packet = trim_words(source.read_text(encoding="utf-8"), max_words)
+            if cached_packet != source_packet:
+                raise ValueError(
+                    f"Cached packet provenance mismatch for {row['paper_id']}: {packet_cache} "
+                    f"differs from {source}. Use a fresh output directory; do not mix reviews "
+                    "generated from different packet versions."
+                )
+        return cached_packet, info
     if source is None:
         info["extraction_failed"] = True
         info["extraction_error"] = "no_local_pdf_or_markdown_packet_found"
         return None, info
-    info["source_path"] = str(source)
     try:
         if source.suffix.lower() in {".md", ".markdown", ".txt"}:
             raw = source.read_text(encoding="utf-8")
@@ -1643,6 +1703,10 @@ def readout_layers_from_config(config: dict[str, Any]) -> dict[str, list[int]]:
     central = config.get("central_comparable_layer")
     if central is not None:
         layers["chat_user_final_token"].add(int(central))
+    for key in ["best_overall_layer", "best_exact_emotion_layer", "best_family_level_layer", "selected_layer", "selected_family_layer"]:
+        layer = config.get(key)
+        if layer is not None:
+            layers["chat_user_final_token"].add(int(layer))
     return {readout: sorted(vals) for readout, vals in layers.items()}
 
 
@@ -1794,8 +1858,12 @@ def base_review_from_row(
         "model_name": review_row.get("model_name") or reviewer_model,
         "model_id": review_row.get("model_id") or model_id,
         "paper_id": review_row.get("paper_id") or paper["paper_id"],
+        "venue": review_row.get("venue") or paper.get("venue", ""),
+        "year": review_row.get("year") or paper.get("year", ""),
         "title": review_row.get("title") or paper.get("title", ""),
         "decision_label": review_row.get("decision_label") or paper.get("decision_label", ""),
+        "source_url": review_row.get("source_url") or paper.get("source_url", paper.get("openreview_url", "")),
+        "openreview_id": review_row.get("openreview_id") or paper.get("openreview_id", ""),
         "condition_id": review_row.get("condition_id") or condition["condition_id"],
         "cue_family": review_row.get("cue_family") or condition["cue_family"],
         "family": review_row.get("family") or condition["cue_family"],
@@ -1805,8 +1873,16 @@ def base_review_from_row(
 
 def active_main() -> None:
     args = parse_args()
+    layer_overrides = parse_layer_overrides(args.layers_by_model)
+    if args.layer >= 0 and layer_overrides:
+        raise ValueError("Use either --layer or --layers_by_model, not both.")
     out_dir = Path(args.out_dir)
     paper_root = Path(args.paper_root)
+    if paper_root.resolve() != PAPER_ROOT_DEFAULT.resolve():
+        raise ValueError(
+            f"Paper inputs must be read from {PAPER_ROOT_DEFAULT}. "
+            "Move or symlink local paper files there instead of using another root."
+        )
     mkdirs(out_dir)
     paper_root.mkdir(parents=True, exist_ok=True)
     (paper_root / "accepted").mkdir(exist_ok=True)
@@ -1902,7 +1978,9 @@ def active_main() -> None:
             if args.readout:
                 wanted_readouts = set(parse_id_list(args.readout))
                 readout_layers = {k: v for k, v in readout_layers.items() if k in wanted_readouts}
-            if args.layer >= 0:
+            if reviewer_model in layer_overrides:
+                readout_layers = {k: [layer_overrides[reviewer_model]] for k in readout_layers}
+            elif args.layer >= 0:
                 readout_layers = {k: [args.layer] for k in readout_layers}
             readout_config_rows[reviewer_model] = {
                 "model_id": model_id,
@@ -1911,6 +1989,7 @@ def active_main() -> None:
                 "vector_available": True,
                 "n_layers": n_layers,
                 "recommendations": readout_config,
+                "active_readout_layers": readout_layers,
             }
         else:
             readout_layers = {}
@@ -2067,8 +2146,12 @@ def active_main() -> None:
                     "model_name": reviewer_model,
                     "model_id": model_id,
                     "paper_id": paper["paper_id"],
+                    "venue": paper.get("venue", ""),
+                    "year": paper.get("year", ""),
                     "title": paper.get("title", ""),
                     "decision_label": paper.get("decision_label", ""),
+                    "source_url": paper.get("source_url", paper.get("openreview_url", "")),
+                    "openreview_id": paper.get("openreview_id", ""),
                     "condition_id": condition["condition_id"],
                     "cue_family": condition["cue_family"],
                     "family": condition["cue_family"],

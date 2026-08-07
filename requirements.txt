@@ -1,5 +1,5 @@
 torch
-transformers>=4.43.0
+transformers>=4.52.4
 accelerate>=0.33.0
 safetensors
 kernels>=0.12.0
@@ -11,5 +11,7 @@ scikit-learn
 scipy
 tqdm
 matplotlib
+jupyter
 ipykernel
+PyPDF2
 umap-learn

@@ -1,0 +1,255 @@
+{
+  "cutoff_date": "2025-08-05",
+  "allow_contamination_risk": false,
+  "input_rows": 60,
+  "kept_rows": 60,
+  "skipped_rows": 0,
+  "skip_reason_counts": {},
+  "skipped": [],
+  "warnings": [
+    {
+      "paper_id": "23064_Addressing_divergent_rep",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    },
+    {
+      "paper_id": "23168_Compositional_Diffusion_",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    },
+    {
+      "paper_id": "23678_Optimistic_Task_Inferenc",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    },
+    {
+      "paper_id": "24064_WebDevJudge_Evaluating_M",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    },
+    {
+      "paper_id": "24413_Why_DPO_is_a_Misspecifie",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    },
+    {
+      "paper_id": "24514_Enhancing_Generative_Aut",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    },
+    {
+      "paper_id": "24538_Exchangeability_of_GNN_R",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    },
+    {
+      "paper_id": "24624_FIRE_Frobenius_Isometry_",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    },
+    {
+      "paper_id": "24802_From_movement_to_cogniti",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    },
+    {
+      "paper_id": "25302_Q_RAG_Long_Context_Multi",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    },
+    {
+      "paper_id": "25599_Contrastive_Online_Meta_",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    },
+    {
+      "paper_id": "25601_Scaling_Laws_for_Generat",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    },
+    {
+      "paper_id": "25608_Style2Shape_Image_Style_",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    },
+    {
+      "paper_id": "25612_Adaptive_Mixing_of_Non_I",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    },
+    {
+      "paper_id": "25613_Soft_Non_Diagonality_Pen",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    },
+    {
+      "paper_id": "25618_Contrastive_Code_Graph_E",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    },
+    {
+      "paper_id": "25628_Compositional_HyperModul",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    },
+    {
+      "paper_id": "25633_One_Shot_Style_Personali",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    },
+    {
+      "paper_id": "25639_Revisiting_Multilingual_",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    },
+    {
+      "paper_id": "25649_Improving_Developer_Emot",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    },
+    {
+      "paper_id": "28463_Near_Optimal_Experiment_",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    },
+    {
+      "paper_id": "28488_OpenCUA_Open_Foundations",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    },
+    {
+      "paper_id": "28592_Deciphering_the_Extremes",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    },
+    {
+      "paper_id": "28683_An_Analysis_of_Causal_Ef",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    },
+    {
+      "paper_id": "28905_Twilight_Adaptive_Attent",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    },
+    {
+      "paper_id": "28967_Structured_Sparse_Transi",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    },
+    {
+      "paper_id": "29077_HM3_Hierarchical_Multi_O",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    },
+    {
+      "paper_id": "29103_KLASS_KL_Guided_Fast_Inf",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    },
+    {
+      "paper_id": "29206_The_Structure_of_Relatio",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    },
+    {
+      "paper_id": "29227_ModHiFi_Identifying_High",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    },
+    {
+      "paper_id": "28260_Stepwise_Feature_Learnin",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    },
+    {
+      "paper_id": "28326_Can_We_Partially_Rewrite",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    },
+    {
+      "paper_id": "28371_Mechanistic_Insights_int",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    },
+    {
+      "paper_id": "28665_DSH_Bench_A_Difficulty_a",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    },
+    {
+      "paper_id": "28747_Curse_of_Slicing_Why_Sli",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    },
+    {
+      "paper_id": "28858_When_recalling_in_contex",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    },
+    {
+      "paper_id": "28937_Deep_Active_Inference_Ag",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    },
+    {
+      "paper_id": "28941_Inconsistency_Aware_Mini",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    },
+    {
+      "paper_id": "29016_Weak_to_strong_Generaliz",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    },
+    {
+      "paper_id": "29239_DO_EM_Density_Operator_E",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    },
+    {
+      "paper_id": "33267_HOBIT_Hardness_Optimized",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    },
+    {
+      "paper_id": "33520_CVE_Factory_Scaling_Expe",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    },
+    {
+      "paper_id": "33636_OC_space_a_Unifying_Pers",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    },
+    {
+      "paper_id": "33768_Hedging_on_the_Frontier_",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    },
+    {
+      "paper_id": "33960_Towards_Efficient_LLMs_A",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    },
+    {
+      "paper_id": "34047_Quantifying_Frontier_LLM",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    },
+    {
+      "paper_id": "34203_Learning_to_Theorize_the",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    },
+    {
+      "paper_id": "34218_Information_Theoretic_Di",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    },
+    {
+      "paper_id": "34237_Learning_with_Admissibil",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    },
+    {
+      "paper_id": "34584_Foundations_of_Equivaria",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    },
+    {
+      "paper_id": "31794_Prune_Interpret_Evaluate",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    },
+    {
+      "paper_id": "32126_Temporally_Aware_Kernel_",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    },
+    {
+      "paper_id": "32363_FedPrecise_Stage_Precise",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    },
+    {
+      "paper_id": "32685_Newton_PINet_A_fast_phys",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    },
+    {
+      "paper_id": "32689_Temporal_Guidance_for_La",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    },
+    {
+      "paper_id": "32781_Beyond_Straight_Paths_Er",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    },
+    {
+      "paper_id": "32826_Make_Autoencoder_Great_A",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    },
+    {
+      "paper_id": "32982_From_MPNNs_to_Classical_",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    },
+    {
+      "paper_id": "33407_Minerva_Reinforcement_Le",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    },
+    {
+      "paper_id": "34037_Neuro_KE_Scaling_EEG_Fou",
+      "warning": "contamination_ok_blank_or_unknown_kept_by_default"
+    }
+  ],
+  "warning_counts": {
+    "contamination_ok_blank_or_unknown_kept_by_default": 60
+  },
+  "note": "This local filter skips explicit false/unsafe contamination flags and known pre-cutoff dates. Blank contamination_ok/date fields are kept with warnings so local placeholder manifests can run."
+}

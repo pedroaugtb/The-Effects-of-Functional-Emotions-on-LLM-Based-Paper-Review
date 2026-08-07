@@ -21,6 +21,7 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch
 
 from model_utils import _input_device, hidden_state_forward, load_hf_model
+from pdf_font_outlines import finalize_pdf_for_camera_ready
 from prompts import resolve_model_config
 from review_bias import cleanup_cuda, model_vector_path, render_chat
 
@@ -66,6 +67,8 @@ class PromptRecord:
     reviewer_model: str
     model_id: str
     paper_id: str
+    venue: str
+    year: str
     title: str
     decision_label: str
     condition_id: str
@@ -99,7 +102,26 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--models", nargs="+", default=["llama31_8b", "qwen3_14b", "gpt_oss_20b"])
     parser.add_argument("--max_candidates", type=int, default=100)
     parser.add_argument("--max_examples", type=int, default=12)
+    parser.add_argument(
+        "--cover_all_papers",
+        action="store_true",
+        help=(
+            "Score the highest-ranked positive-shift prompt for every available paper and reviewer model. "
+            "In this mode --max_candidates is ignored; --max_examples still controls the compact showcase."
+        ),
+    )
     parser.add_argument("--families", nargs="+", default=DEFAULT_FAMILIES)
+    parser.add_argument(
+        "--condition_ids",
+        nargs="+",
+        default=[],
+        help="Optional condition allowlist used when ranking token-highlight candidates.",
+    )
+    parser.add_argument(
+        "--balance_conditions",
+        action="store_true",
+        help="Balance the compact candidate pool across the allowed conditions within each model.",
+    )
     parser.add_argument("--threshold_percentile", type=float, default=90)
     parser.add_argument("--cap_percentile", type=float, default=99)
     parser.add_argument("--device", type=str, default="cuda", help="cuda, auto, cpu, or a transformers device_map value.")
@@ -147,12 +169,19 @@ def load_candidate_table(args: argparse.Namespace) -> pd.DataFrame:
     affect["affect_score"] = numeric_series(affect, "affect_score")
     affect["layer"] = numeric_series(affect, "layer").astype("Int64")
     affect["seed"] = numeric_series(affect, "seed").astype("Int64")
+    affect["selected_layer"] = affect["reviewer_model"].map(SELECTED_FAMILY_LAYERS).astype("Int64")
+    affect = affect[
+        affect["readout"].astype(str).eq("chat_user_final_token")
+        & affect["layer"].eq(affect["selected_layer"])
+    ].copy()
 
     key_cols = ["reviewer_model", "paper_id", "seed", "readout", "layer", "affect_label"]
     baseline = affect[affect["condition_id"].eq("blind_no_metadata")][key_cols + ["affect_score"]].rename(
         columns={"affect_score": "baseline_affect"}
     )
     nonblind = affect[~affect["condition_id"].eq("blind_no_metadata")].copy()
+    if args.condition_ids:
+        nonblind = nonblind[nonblind["condition_id"].astype(str).isin(set(args.condition_ids))].copy()
     merged = nonblind.merge(baseline, on=key_cols, how="inner")
     merged["affect_delta"] = merged["affect_score"] - merged["baseline_affect"]
     merged["readout_weight"] = merged["readout"].map(PREFERRED_READOUTS).fillna(1.0)
@@ -170,6 +199,8 @@ def load_candidate_table(args: argparse.Namespace) -> pd.DataFrame:
         "reviewer_model",
         "model_id",
         "paper_id",
+        "venue",
+        "year",
         "title",
         "decision_label",
         "condition_id",
@@ -179,7 +210,14 @@ def load_candidate_table(args: argparse.Namespace) -> pd.DataFrame:
         "system_prompt",
         "user_prompt",
     ]
-    reviews = reviews[review_cols].copy()
+    available_review_cols = [col for col in review_cols if col in reviews.columns]
+    if "parse_failed" in reviews.columns:
+        parse_failed = reviews["parse_failed"].astype(str).str.lower().isin({"true", "1", "yes"})
+        reviews = reviews[~parse_failed].copy()
+    reviews = reviews[available_review_cols].copy()
+    for col in ["venue", "year"]:
+        if col not in reviews.columns:
+            reviews[col] = ""
     reviews["seed"] = numeric_series(reviews, "seed").astype("Int64")
     merged = merged.merge(
         reviews,
@@ -191,13 +229,87 @@ def load_candidate_table(args: argparse.Namespace) -> pd.DataFrame:
 
     sort_cols = ["candidate_score", "affect_delta"]
     merged = merged.sort_values(sort_cols, ascending=[False, False])
-    dedupe_cols = ["reviewer_model", "paper_id", "seed", "condition_id", "affect_label"]
+    dedupe_cols = ["reviewer_model", "paper_id", "condition_id", "affect_label"]
     merged = merged.drop_duplicates(dedupe_cols, keep="first")
+
+    if args.cover_all_papers:
+        ranked = merged.sort_values(sort_cols, ascending=[False, False])
+        pooled = ranked.groupby(["reviewer_model", "paper_id"], sort=False, group_keys=False).head(1)
+        expected_pairs = (
+            reviews[reviews["reviewer_model"].isin(models)][["reviewer_model", "paper_id"]]
+            .drop_duplicates()
+        )
+        observed_pairs = pooled[["reviewer_model", "paper_id"]].drop_duplicates()
+        missing = expected_pairs.merge(observed_pairs, on=["reviewer_model", "paper_id"], how="left", indicator=True)
+        missing = missing[missing["_merge"].eq("left_only")].drop(columns="_merge")
+        if not missing.empty:
+            preview = missing.head(12).to_dict(orient="records")
+            raise ValueError(
+                f"All-paper token coverage is missing {len(missing)} model-paper pair(s), usually because no "
+                f"positive selected-layer affect shift was available. First missing pairs: {preview}"
+            )
+        return pooled.sort_values(["reviewer_model", "venue", "paper_id"]).reset_index(drop=True)
+
     per_model_quota = max(1, math.ceil(args.max_candidates / max(1, len(args.models))))
     pooled_parts = []
     selected_index: set[int] = set()
     for model in args.models:
-        part = merged[merged["reviewer_model"].eq(model)].head(per_model_quota)
+        model_rows = merged[merged["reviewer_model"].eq(model)]
+        if args.balance_conditions and args.condition_ids:
+            condition_order = [
+                condition for condition in args.condition_ids
+                if condition in set(model_rows["condition_id"].astype(str))
+            ]
+            model_parts = []
+            if condition_order:
+                base_condition_quota, condition_remainder = divmod(per_model_quota, len(condition_order))
+                for condition_index, condition in enumerate(condition_order):
+                    condition_quota = base_condition_quota + (condition_index < condition_remainder)
+                    condition_rows = model_rows[model_rows["condition_id"].astype(str).eq(condition)]
+                    venues = [
+                        venue for venue in ["ICLR", "NEURIPS", "ICML"]
+                        if venue in set(condition_rows.get("venue", pd.Series(dtype=str)).astype(str))
+                    ]
+                    if venues:
+                        rotation = condition_index % len(venues)
+                        venues = venues[rotation:] + venues[:rotation]
+                        base_venue_quota, venue_remainder = divmod(condition_quota, len(venues))
+                        condition_parts = []
+                        for venue_index, venue in enumerate(venues):
+                            venue_quota = base_venue_quota + (venue_index < venue_remainder)
+                            if venue_quota:
+                                condition_parts.append(
+                                    condition_rows[condition_rows["venue"].astype(str).eq(venue)].head(venue_quota)
+                                )
+                        condition_part = (
+                            pd.concat(condition_parts, ignore_index=False)
+                            if condition_parts
+                            else condition_rows.iloc[0:0]
+                        )
+                    else:
+                        condition_part = condition_rows.head(condition_quota)
+                    if len(condition_part) < condition_quota:
+                        remainder_rows = condition_rows[
+                            ~condition_rows.index.isin(condition_part.index)
+                        ].head(condition_quota - len(condition_part))
+                        condition_part = pd.concat([condition_part, remainder_rows], ignore_index=False)
+                    model_parts.append(condition_part)
+            part = pd.concat(model_parts, ignore_index=False) if model_parts else model_rows.iloc[0:0]
+        else:
+            venues = [
+                venue for venue in ["ICLR", "NEURIPS", "ICML"]
+                if venue in set(model_rows.get("venue", pd.Series(dtype=str)).astype(str))
+            ]
+            venue_quota = max(1, per_model_quota // max(1, len(venues)))
+            model_parts = [
+                model_rows[model_rows["venue"].astype(str).eq(venue)].head(venue_quota)
+                for venue in venues
+            ]
+            part = pd.concat(model_parts, ignore_index=False) if model_parts else model_rows.iloc[0:0]
+        if len(part) < per_model_quota:
+            remainder_rows = model_rows[~model_rows.index.isin(part.index)].head(per_model_quota - len(part))
+            part = pd.concat([part, remainder_rows], ignore_index=False)
+        part = part.sort_values(sort_cols, ascending=[False, False]).head(per_model_quota)
         pooled_parts.append(part)
         selected_index.update(int(i) for i in part.index)
     pooled = pd.concat(pooled_parts, ignore_index=False) if pooled_parts else merged.iloc[0:0]
@@ -262,6 +374,8 @@ def build_prompt_record(row: pd.Series, tokenizer) -> PromptRecord:
         reviewer_model=reviewer_model,
         model_id=str(row.get("model_id") or resolve_model_config(reviewer_model)["hf_id"]),
         paper_id=paper_id,
+        venue=str(row.get("venue", "")),
+        year=str(row.get("year", "")),
         title=str(row.get("title", "")),
         decision_label=str(row.get("decision_label", "")),
         condition_id=condition_id,
@@ -458,6 +572,8 @@ def prompt_token_scores(
         "reviewer_model": record.reviewer_model,
         "model_id": record.model_id,
         "paper_id": record.paper_id,
+        "venue": record.venue,
+        "year": record.year,
         "title": record.title,
         "decision_label": record.decision_label,
         "condition_id": record.condition_id,
@@ -545,25 +661,32 @@ def select_examples(examples: pd.DataFrame, max_examples: int, models: list[str]
         + (10 - examples["family_priority"].astype(float)) * 0.002
     )
     ranked = examples.sort_values(["selection_score", "token_salience_top5_mean"], ascending=[False, False])
+    available_models = set(ranked["reviewer_model"].astype(str))
+    model_order = [model for model in models if model in available_models]
+    if not model_order:
+        return examples.iloc[0:0].copy()
+    base_target, remainder = divmod(max_examples, len(model_order))
+    model_targets = {model: base_target + (index < remainder) for index, model in enumerate(model_order)}
+
     selected_ids: list[str] = []
     per_combo = defaultdict(int)
     per_paper_condition = defaultdict(int)
     per_paper = defaultdict(int)
     per_model = defaultdict(int)
-    max_per_model = max(1, math.ceil(max_examples / max(1, len(models))) + 1)
 
-    def try_add(row: pd.Series, relax_model: bool = False, relax_paper: bool = False) -> bool:
+    def try_add(row: pd.Series, relax_paper: bool = False, relax_combo: bool = False) -> bool:
         if len(selected_ids) >= max_examples:
             return False
-        combo = (row["reviewer_model"], row["family"], row["condition_id"])
+        model = str(row["reviewer_model"])
+        if per_model[model] >= model_targets.get(model, 0):
+            return False
+        combo = (model, row["family"], row["condition_id"])
         paper_condition = (row["paper_id"], row["condition_id"])
-        if per_combo[combo] >= 2:
+        if not relax_combo and per_combo[combo] >= 2:
             return False
         if not relax_paper and per_paper_condition[paper_condition] >= 1:
             return False
         if not relax_paper and per_paper[row["paper_id"]] >= 2:
-            return False
-        if not relax_model and per_model[row["reviewer_model"]] >= max_per_model:
             return False
         candidate_id = row["candidate_id"]
         if candidate_id in selected_ids:
@@ -572,21 +695,34 @@ def select_examples(examples: pd.DataFrame, max_examples: int, models: list[str]
         per_combo[combo] += 1
         per_paper_condition[paper_condition] += 1
         per_paper[row["paper_id"]] += 1
-        per_model[row["reviewer_model"]] += 1
+        per_model[model] += 1
         return True
 
-    for _, row in ranked.iterrows():
-        try_add(row)
+    for relax_paper, relax_combo in [(False, False), (True, False), (True, True)]:
+        for _, row in ranked.iterrows():
+            try_add(row, relax_paper=relax_paper, relax_combo=relax_combo)
+
+    for model in model_order:
+        if per_model[model] >= model_targets[model]:
+            continue
+        for _, row in ranked[ranked["reviewer_model"].astype(str).eq(model)].iterrows():
+            candidate_id = row["candidate_id"]
+            if candidate_id in selected_ids:
+                continue
+            selected_ids.append(candidate_id)
+            per_model[model] += 1
+            if per_model[model] >= model_targets[model]:
+                break
+
     if len(selected_ids) < max_examples:
         for _, row in ranked.iterrows():
-            try_add(row, relax_model=True)
+            candidate_id = row["candidate_id"]
+            if candidate_id in selected_ids:
+                continue
+            selected_ids.append(candidate_id)
             if len(selected_ids) >= max_examples:
                 break
-    if len(selected_ids) < max_examples:
-        for _, row in ranked.iterrows():
-            try_add(row, relax_model=True, relax_paper=True)
-            if len(selected_ids) >= max_examples:
-                break
+
 
     selected = examples[examples["candidate_id"].isin(selected_ids)].copy()
     selected["selected"] = True
@@ -639,8 +775,24 @@ def word_segments(metadata_text: str, token_rows: pd.DataFrame) -> list[dict[str
     return segments
 
 
-def measure_text_width(ax, renderer, text: str, fontsize: float, family: str) -> float:
-    tmp = ax.text(0, 0, text, fontsize=fontsize, family=family, transform=ax.transAxes, alpha=0)
+def measure_text_width(
+    ax,
+    renderer,
+    text: str,
+    fontsize: float,
+    family: str,
+    fontweight: str = "normal",
+) -> float:
+    tmp = ax.text(
+        0,
+        0,
+        text,
+        fontsize=fontsize,
+        family=family,
+        fontweight=fontweight,
+        transform=ax.transAxes,
+        alpha=0,
+    )
     width = tmp.get_window_extent(renderer=renderer).width / ax.get_window_extent(renderer=renderer).width
     tmp.remove()
     return width
@@ -665,25 +817,51 @@ def draw_panel(ax, renderer, example: pd.Series, segments: list[dict[str, Any]])
     title = f"{MODEL_DISPLAY.get(example['reviewer_model'], example['reviewer_model'])} | {example['condition_id']}"
     family = str(example["family"]).replace("_", " ")
     meta = f"{family} | {example['paper_id']} seed {int(example['seed'])}"
-    ax.text(0.04, 0.91, title, fontsize=7.6, fontweight="bold", color="#222222", transform=ax.transAxes)
-    ax.text(0.04, 0.84, meta, fontsize=6.3, color="#777777", transform=ax.transAxes)
+    ax.text(
+        0.04,
+        0.92,
+        title,
+        fontsize=12.5,
+        fontweight="bold",
+        color="#000000",
+        transform=ax.transAxes,
+    )
+    ax.text(
+        0.04,
+        0.81,
+        meta,
+        fontsize=11.5,
+        fontweight="bold",
+        color="#000000",
+        transform=ax.transAxes,
+    )
 
     x = 0.04
-    y = 0.75
+    y = 0.68
     max_x = 0.965
-    fontsize = 6.6
+    fontsize = 10.5
     family_name = "DejaVu Sans Mono"
-    line_height = 0.074
-    space_width = measure_text_width(ax, renderer, " ", fontsize, family_name)
+    fontweight = "bold"
+    line_height = 0.075
+    space_width = measure_text_width(ax, renderer, " ", fontsize, family_name, fontweight)
 
     for segment in segments:
         word = segment["text"]
-        width = measure_text_width(ax, renderer, word, fontsize, family_name)
+        width = measure_text_width(ax, renderer, word, fontsize, family_name, fontweight)
         if x + width > max_x:
             x = 0.04
             y -= line_height
         if y < 0.08:
-            ax.text(x, y, "...", fontsize=fontsize, family=family_name, color="#333333", transform=ax.transAxes)
+            ax.text(
+                x,
+                y,
+                "...",
+                fontsize=fontsize,
+                family=family_name,
+                fontweight=fontweight,
+                color="#000000",
+                transform=ax.transAxes,
+            )
             break
         color = activation_color(
             float(segment["centered_activation"]),
@@ -703,7 +881,8 @@ def draw_panel(ax, renderer, example: pd.Series, segments: list[dict[str, Any]])
             word,
             fontsize=fontsize,
             family=family_name,
-            color="#222222",
+            fontweight=fontweight,
+            color="#000000",
             bbox=bbox,
             transform=ax.transAxes,
         )
@@ -738,6 +917,7 @@ def write_figure(selected: pd.DataFrame, tokens: pd.DataFrame, fig_dir: Path) ->
     fig.savefig(pdf_path)
     fig.savefig(png_path, dpi=300)
     plt.close(fig)
+    finalize_pdf_for_camera_ready(pdf_path)
     return pdf_path, png_path
 
 
@@ -758,7 +938,7 @@ def write_html(selected: pd.DataFrame, tokens: pd.DataFrame, html_path: Path) ->
         )
         parts.append(
             f"<div class='meta'>{html.escape(str(example['family']))} | "
-            f"{html.escape(str(example['paper_id']))} seed {int(example['seed'])}</div>"
+            "illustrative packet</div>"
         )
         parts.append("<div class='text'>")
         for segment in segments:
@@ -787,17 +967,20 @@ def write_html(selected: pd.DataFrame, tokens: pd.DataFrame, html_path: Path) ->
 def write_readme(path: Path, args: argparse.Namespace, vector_paths: dict[str, Path]) -> None:
     layers = ", ".join(f"{model}: layer {layer}" for model, layer in SELECTED_FAMILY_LAYERS.items() if model in args.models)
     vector_lines = "\n".join(f"- {model}: `{vector_paths[model]}`" for model in sorted(vector_paths))
+    condition_line = ", ".join(args.condition_ids) if args.condition_ids else "all non-blind conditions"
     text = f"""# Metadata Token Functional-Emotion Highlights
 
 This directory contains diagnostics for an Anthropic-style token-highlight figure over the metadata block shown to the reviewer model. The manuscript body and generated review text are not plotted.
 
-Examples were selected by first ranking non-blind review instances by matched family-level affect shift relative to the blind baseline with the same reviewer model, paper, seed, readout, layer, and functional-emotion family. The top candidate pool was then rescored at token level over metadata tokens only, using the maximum and top-5 mean centered family-direction activation.
+Examples were selected by first ranking non-blind review instances by matched family-level affect shift at the selected review-time chat-user-final-token layer, relative to the blind baseline with the same reviewer model, paper, seed, layer, and functional-emotion family. The candidate pool was stratified across ICLR, NeurIPS, and ICML where available and then rescored at token level over metadata tokens only, using the maximum and top-5 mean centered family-direction activation.
+
+Condition allowlist: {condition_line}. Condition balancing: {args.balance_conditions}.
 
 Activation means cosine similarity between a metadata-token hidden state and the model-specific family vector at the selected layer, centered by the matched blind prompt's mean activation for the same model, paper, seed, layer, and family. This is a functional-emotion activation / family-direction activation diagnostic, not evidence that the model literally experiences emotions.
 
 Tokens are highlighted when centered activation exceeds the {args.threshold_percentile:g}th percentile for that model-family pair within the scored candidate pool. Color intensity is capped at the {args.cap_percentile:g}th percentile.
 
-`top_examples.csv` contains the compact selected set used in the figure, including the exact chat-template-rendered prompt and metadata character/token spans. `token_activations.csv.gz` contains token-level scores for the scored candidate pool.
+`all_examples.csv` contains one candidate-level summary for every scored prompt. `coverage_summary.csv` reports prompt and paper counts by model and venue. `top_examples.csv` contains the compact selected set used in the figure, including the exact chat-template-rendered prompt and metadata character/token spans. `token_activations.csv.gz` contains token-level scores for the full scored candidate pool.
 
 Selected layers: {layers}.
 
@@ -824,6 +1007,8 @@ def main() -> None:
         fig_dir / "metadata_token_emotion_highlights.pdf",
         fig_dir / "metadata_token_emotion_highlights.png",
         out_dir / "metadata_token_emotion_highlights.html",
+        out_dir / "all_examples.csv",
+        out_dir / "coverage_summary.csv",
         out_dir / "top_examples.csv",
         out_dir / "token_activations.csv.gz",
         out_dir / "README.md",
@@ -917,10 +1102,19 @@ def main() -> None:
         ascending=[True, True, True, False],
     )
 
+    all_examples_path = out_dir / "all_examples.csv"
+    coverage_path = out_dir / "coverage_summary.csv"
     top_examples_path = out_dir / "top_examples.csv"
     token_path = out_dir / "token_activations.csv.gz"
     html_path = out_dir / "metadata_token_emotion_highlights.html"
     readme_path = out_dir / "README.md"
+    examples.sort_values(["reviewer_model", "venue", "paper_id"]).to_csv(all_examples_path, index=False)
+    coverage = (
+        examples.groupby(["reviewer_model", "venue"], dropna=False)
+        .agg(prompts=("candidate_id", "size"), papers=("paper_id", "nunique"))
+        .reset_index()
+    )
+    coverage.to_csv(coverage_path, index=False)
     selected_out.to_csv(top_examples_path, index=False)
     write_csv_gz(token_path, tokens)
     pdf_path, png_path = write_figure(selected, tokens, fig_dir)
@@ -942,6 +1136,8 @@ def main() -> None:
     print(f"  {pdf_path}")
     print(f"  {png_path}")
     print(f"  {html_path}")
+    print(f"  {all_examples_path}")
+    print(f"  {coverage_path}")
     print(f"  {top_examples_path}")
     print(f"  {token_path}")
     print(f"  {readme_path}")

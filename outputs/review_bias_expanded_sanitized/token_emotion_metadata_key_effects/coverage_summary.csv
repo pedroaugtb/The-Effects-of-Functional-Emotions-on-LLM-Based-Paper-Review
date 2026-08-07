@@ -1,0 +1,10 @@
+reviewer_model,venue,prompts,papers
+gpt_oss_20b,ICLR,4,3
+gpt_oss_20b,ICML,3,3
+gpt_oss_20b,NEURIPS,3,2
+llama31_8b,ICLR,4,3
+llama31_8b,ICML,3,2
+llama31_8b,NEURIPS,3,2
+qwen3_14b,ICLR,4,3
+qwen3_14b,ICML,3,3
+qwen3_14b,NEURIPS,3,2

@@ -47,6 +47,7 @@ fi
 hf_id_for() {
   case "$1" in
     llama31_8b) echo "meta-llama/Llama-3.1-8B-Instruct" ;;
+    mistral_small_32_24b) echo "mistralai/Mistral-Small-3.2-24B-Instruct-2506" ;;
     qwen3_14b) echo "Qwen/Qwen3-14B" ;;
     gpt_oss_20b) echo "openai/gpt-oss-20b" ;;
     *) echo "$1" ;;
@@ -56,6 +57,7 @@ hf_id_for() {
 alias_for() {
   case "$1" in
     meta-llama/Llama-3.1-8B-Instruct) echo "llama31_8b" ;;
+    mistralai/Mistral-Small-3.2-24B-Instruct-2506) echo "mistral_small_32_24b" ;;
     Qwen/Qwen3-14B) echo "qwen3_14b" ;;
     openai/gpt-oss-20b) echo "gpt_oss_20b" ;;
     *) echo "$1" | tr '/.-' '___' | tr '[:upper:]' '[:lower:]' ;;
@@ -82,6 +84,11 @@ for requested in "${MODELS[@]}"; do
   fi
 
   mkdir -p "$MODEL_OUT" "$GRID_OUT" "$CACHE_DIR" "$MODEL_OUT/geometry" "$MODEL_OUT/validation"
+
+  if [[ "$MODEL_ALIAS" == "mistral_small_32_24b" ]]; then
+    MODEL_BATCH_SIZE="${MISTRAL_BATCH_SIZE:-1}"
+    MODEL_VALIDATION_BATCH_SIZE="${MISTRAL_VALIDATION_BATCH_SIZE:-1}"
+  fi
 
   REBUILD_ARGS=(
     src/rebuild_vectors_grid.py
